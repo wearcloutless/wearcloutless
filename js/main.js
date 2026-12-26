@@ -250,7 +250,8 @@
     document.querySelectorAll("[data-wa-link]").forEach((el) => {
       const customMsg =
         el.getAttribute("data-wa-message") ||
-        `Hi ${STORE_CONFIG.brandName}! I have a question about your products/sizing.`;
+        STORE_CONFIG.vipWhatsAppMessage ||
+        `Hi ${STORE_CONFIG.brandName}! I have a question about DROP 001.`;
       el.setAttribute("href", buildWhatsAppUrl(customMsg));
       el.setAttribute("target", "_blank");
       el.setAttribute("rel", "noopener noreferrer");
@@ -443,18 +444,69 @@
   }
 
   /* ------------------------------------------------------------------------
+     7B. DROP 001 VAULT / COMING SOON RENDERER (shown while PRODUCTS is empty)
+     ------------------------------------------------------------------------ */
+  function renderDropVaultCards() {
+    if (typeof DROP_CATEGORIES === "undefined") return "";
+    return DROP_CATEGORIES.map(
+      (cat) => `
+        <article class="vault-card">
+          <div class="vault-card__top">
+            <span class="vault-tag"><span class="status-pulse"></span>Soon</span>
+            <svg class="vault-lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="1"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+          </div>
+          <div class="vault-card__body">
+            <h3>${escapeHtml(cat.label)}</h3>
+            <p>${escapeHtml(cat.note)}</p>
+          </div>
+        </article>
+      `
+    ).join("");
+  }
+
+  function renderComingSoonBanner(headline = "DROP 001 LOADING") {
+    const waVip = buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage);
+    return `
+      <div class="drop-banner">
+        <div class="drop-banner__code"><span class="status-pulse"></span>First Limited Batch • Coming Soon</div>
+        <h2 class="drop-banner__title">${escapeHtml(headline)}</h2>
+        <p class="drop-banner__copy">
+          Zero demo filler. Real pieces are being finalized right now — T-shirts, oversized tees, hoodies, and caps. Join the early-access list and get the link before it goes public.
+        </p>
+        <div class="drop-banner__actions">
+          <a class="btn btn--whatsapp" href="${waVip}" target="_blank" rel="noopener noreferrer">Join VIP List on WhatsApp</a>
+          <a class="btn btn--outline" href="index.html#drop-waitlist">Notify Me by Email</a>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ------------------------------------------------------------------------
      8. HOME PAGE INIT
      ------------------------------------------------------------------------ */
   function initHomePage() {
+    const vaultGrid = document.getElementById("drop-vault-grid");
+    if (vaultGrid) {
+      vaultGrid.innerHTML = renderDropVaultCards();
+    }
+
     const featuredGrid = document.getElementById("featured-products");
     if (featuredGrid) {
       const featured = PRODUCTS.filter((p) => p.featured).slice(0, 4);
-      featuredGrid.innerHTML = featured.map(renderProductCard).join("");
-      bindQuickAddButtons(featuredGrid);
+      if (featured.length > 0) {
+        featuredGrid.innerHTML = featured.map(renderProductCard).join("");
+        bindQuickAddButtons(featuredGrid);
+      } else {
+        featuredGrid.className = "";
+        featuredGrid.innerHTML = renderDropVaultCards();
+      }
     }
 
     const reviewsGrid = document.getElementById("reviews-grid");
-    if (reviewsGrid && typeof REVIEWS !== "undefined") {
+    if (reviewsGrid && typeof REVIEWS !== "undefined" && REVIEWS.length > 0) {
       reviewsGrid.innerHTML = REVIEWS.map(
         (rev) => `
           <article class="review-card">
@@ -471,15 +523,28 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. SHOP PAGE (T-Shirts, Oversized Tees, Hoodies & Caps Filters)
+     9. SHOP PAGE (Filters when live, DROP 001 Vault when pre-launch)
      ------------------------------------------------------------------------ */
   function initShopPage() {
     const grid = document.getElementById("shop-grid");
     if (!grid) return;
 
+    const filterBar = document.querySelector(".filter-bar");
     const filterBtns = document.querySelectorAll("[data-filter]");
     const sortSelect = document.getElementById("shop-sort");
     const countEl = document.getElementById("shop-count");
+
+    if (PRODUCTS.length === 0) {
+      if (filterBar) filterBar.style.display = "none";
+      grid.className = "";
+      grid.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:28px;">
+          ${renderComingSoonBanner("DROP 001 SOON")}
+          <div class="vault-grid">${renderDropVaultCards()}</div>
+        </div>
+      `;
+      return;
+    }
 
     const allowedFilters = ["all", "tshirts", "oversized-tees", "hoodies", "caps"];
     const params = new URLSearchParams(window.location.search);
@@ -621,13 +686,9 @@
     const product = getProductById(params.get("id")) || PRODUCTS[0];
 
     if (!product) {
-      root.innerHTML = `
-        <div class="empty-state">
-          <h2>Product Not Found</h2>
-          <p>We couldn't find that piece from Drop 01.</p>
-          <a class="btn btn--primary" href="shop.html">Back to Shop</a>
-        </div>
-      `;
+      root.innerHTML = renderComingSoonBanner("DROP 001 LOCKED");
+      const relatedSection = document.getElementById("related-products-section");
+      if (relatedSection) relatedSection.style.display = "none";
       return;
     }
 
@@ -873,10 +934,20 @@
                     <a class="btn btn--outline" href="shop.html">Continue Shopping</a>
                   </div>
                 `
+                : PRODUCTS.length === 0
+                ? `
+                  <div class="drop-banner__code"><span class="status-pulse"></span>Pre-Launch</div>
+                  <h2>DROP 001 IS LOADING</h2>
+                  <p>No items are live yet. Join the early-access list on WhatsApp so you get the first drop link and launch coupon before everyone else.</p>
+                  <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
+                    <a class="btn btn--whatsapp" href="${buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage)}" target="_blank" rel="noopener noreferrer">Join VIP List on WhatsApp</a>
+                    <a class="btn btn--outline" href="index.html#drop-waitlist">Notify Me by Email</a>
+                  </div>
+                `
                 : `
                   <h2>Your Bag Is Empty</h2>
                   <p>Check out our current launch drop — T-shirts, oversized tees, hoodies, and caps.</p>
-                  <a class="btn btn--primary" href="shop.html">Shop Drop 01</a>
+                  <a class="btn btn--primary" href="shop.html">Shop Drop 001</a>
                 `
             }
           </div>
