@@ -3,17 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cloutless — DROP 001 Coming Soon | wearcloutless.in</title>
-  <meta name="description" content="DROP 001 is coming soon from Cloutless — an independent Indian streetwear startup dropping limited T-shirts, oversized tees, hoodies & caps. Join the early-access list now." />
+  <title>Cloutless India — Oversized Tees, Hoodies &amp; Caps | DROP 001 Coming Soon</title>
+  <meta name="description" content="Cloutless is an independent Indian streetwear brand launching DROP 001 soon — limited T-shirts, oversized t-shirts, hoodies &amp; caps. COD available. Join early access on WhatsApp." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://wearcloutless.in/" />
 
-  <!-- Open Graph / WhatsApp & Social Sharing -->
-  <meta property="og:title" content="Cloutless — DROP 001 Coming Soon" />
-  <meta property="og:description" content="Zero clout. All cut. First limited batch of T-shirts, oversized tees, hoodies & caps dropping soon. Join the VIP list on WhatsApp." />
+  <!-- Favicons -->
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <!-- Open Graph / WhatsApp, Instagram & Social Sharing -->
+  <meta property="og:site_name" content="Cloutless" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:title" content="Cloutless India — DROP 001 Coming Soon" />
+  <meta property="og:description" content="Zero clout. All cut. First limited batch of T-shirts, oversized tees, hoodies &amp; caps dropping soon in India. Join the early-access list on WhatsApp." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://wearcloutless.in/" />
-  <meta property="og:image" content="https://wearcloutless.in/images/lookbook-about.jpg" />
+  <meta property="og:image" content="https://wearcloutless.in/images/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Cloutless — Indian streetwear brand DROP 001 coming soon" />
+
+  <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cloutless India — DROP 001 Coming Soon" />
+  <meta name="twitter:description" content="Independent Indian streetwear startup dropping T-shirts, oversized tees, hoodies &amp; caps soon. Join early access." />
+  <meta name="twitter:image" content="https://wearcloutless.in/images/og-cover.jpg" />
   <meta name="theme-color" content="#09090B" />
+
+  <!-- Preload Hero Image for Faster First Paint -->
+  <link rel="preload" as="image" href="images/lookbook-about.jpg" fetchpriority="high" />
+
+  <!-- Structured Data (Organization & Website) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ClothingStore",
+        "name": "Cloutless",
+        "url": "https://wearcloutless.in/",
+        "logo": "https://wearcloutless.in/brand/cloutless-dp-square.png",
+        "image": "https://wearcloutless.in/images/og-cover.jpg",
+        "description": "Independent Indian streetwear startup offering T-shirts, oversized t-shirts, hoodies, and caps.",
+        "email": "wearcloutless@gmail.com",
+        "telephone": "+91-93130-25584",
+        "areaServed": "IN",
+        "priceRange": "₹799 - ₹1499"
+      },
+      {
+        "@type": "WebSite",
+        "name": "Cloutless",
+        "url": "https://wearcloutless.in/",
+        "inLanguage": "en-IN"
+      }
+    ]
+  }
+  </script>
 
   <!-- Google Fonts: Anton (Display) + Space Grotesk (Body/UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -92,9 +140,12 @@
       <img
         class="hero-media"
         src="images/lookbook-about.jpg"
-        alt="Cloutless underground streetwear mood image on a concrete rooftop at dusk"
-        width="1200"
-        height="675"
+        alt="Two young models wearing dark streetwear tees and a charcoal hoodie on a concrete rooftop at dusk for Cloutless India"
+        width="1344"
+        height="756"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
       />
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="container hero-content">
@@ -312,7 +363,7 @@
     </svg>
   </a>
 
-  <script src="js/products.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/products.js" defer></script>
+  <script src="js/main.js" defer></script>
 </body>
 </html>

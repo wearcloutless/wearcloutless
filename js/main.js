@@ -354,6 +354,7 @@
             src="${escapeHtml(product.image)}"
             alt="${escapeHtml(product.alt)}"
             loading="lazy"
+            decoding="async"
             width="600"
             height="800"
           />
@@ -692,9 +693,49 @@
       return;
     }
 
-    document.title = `${product.name} — Cloutless`;
+    document.title = `${product.name} — Cloutless India`;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute("content", product.shortDescription);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", `${STORE_CONFIG.domain}/product.html?id=${product.id}`);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", `${product.name} — Cloutless`);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute("content", product.shortDescription);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", `${STORE_CONFIG.domain}/product.html?id=${product.id}`);
+    const ogImg = document.querySelector('meta[property="og:image"]');
+    if (ogImg) ogImg.setAttribute("content", `${STORE_CONFIG.domain}/${product.image}`);
+
+    // Dynamically inject valid schema.org/Product JSON-LD for Google Rich Results
+    const existingSchema = document.getElementById("product-schema");
+    if (existingSchema) existingSchema.remove();
+    const schemaScript = document.createElement("script");
+    schemaScript.type = "application/ld+json";
+    schemaScript.id = "product-schema";
+    const productSchema = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      image: [`${STORE_CONFIG.domain}/${product.image}`],
+      description: product.shortDescription,
+      brand: { "@type": "Brand", name: STORE_CONFIG.brandName },
+      category: product.categoryLabel,
+      color: product.color,
+      offers: {
+        "@type": "Offer",
+        url: `${STORE_CONFIG.domain}/product.html?id=${product.id}`,
+        priceCurrency: "INR",
+        price: Number(product.price),
+        availability: product.inStock
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+        seller: { "@type": "Organization", name: STORE_CONFIG.brandName },
+      },
+    };
+    schemaScript.textContent = JSON.stringify(productSchema);
+    document.head.appendChild(schemaScript);
+
     const crumbName = document.getElementById("crumb-product-name");
     if (crumbName) crumbName.textContent = product.name;
 
