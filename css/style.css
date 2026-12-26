@@ -2354,6 +2354,180 @@ ol {
   color: var(--text-muted);
 }
 
+/* 23. DROP 001 LIVE — OUT OF STOCK, CROSSED SIZES, GALLERY & SIZE CHART IMG
+   -------------------------------------------------------------------------- */
+.pause-banner {
+  background: rgba(230, 46, 46, 0.1);
+  border: 1px solid rgba(230, 46, 46, 0.48);
+  border-left: 4px solid var(--accent);
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 720px) {
+  .pause-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+  }
+}
+
+.pause-banner strong {
+  display: block;
+  color: var(--text);
+  font-size: 13.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+
+.pause-banner p {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.product-badge--oos {
+  background: rgba(9, 9, 11, 0.92);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.product-card--oos .product-card__media img {
+  opacity: 0.88;
+}
+
+.btn--disabled,
+.btn:disabled {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border-strong);
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.size-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.size-btn.is-oos {
+  color: var(--text-dim);
+  border-color: var(--border);
+  background: #101014;
+  cursor: not-allowed;
+}
+
+.size-btn.is-oos:hover {
+  border-color: var(--border);
+}
+
+/* Crisp diagonal cross-out slash over every Out of Stock size button */
+.size-btn.is-oos::before,
+.size-btn.is-oos::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 50%;
+  height: 1.8px;
+  background: rgba(230, 46, 46, 0.78);
+  pointer-events: none;
+}
+
+.size-btn.is-oos::before {
+  transform: rotate(-28deg);
+}
+
+.size-btn.is-oos::after {
+  transform: rotate(28deg);
+}
+
+.pdp-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 900px) {
+  .pdp-gallery {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+  }
+  .pdp-gallery .pdp-media {
+    position: relative;
+    top: auto;
+  }
+}
+
+.pdp-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.pdp-thumb {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  transition: border-color var(--t-fast);
+}
+
+.pdp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pdp-thumb span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(9, 9, 11, 0.82);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 4px;
+  text-align: center;
+}
+
+.pdp-thumb.is-active,
+.pdp-thumb:hover {
+  border-color: var(--accent);
+}
+
+.size-chart-img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-strong);
+  margin-top: 12px;
+  border-radius: var(--radius);
+  background: #f5f2eb;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(230, 46, 46, 0.45);
+  background: rgba(230, 46, 46, 0.1);
+}
+
 /* 21. ACCESSIBILITY: REDUCED MOTION
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {

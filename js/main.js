@@ -339,15 +339,18 @@
      6. REUSABLE PRODUCT CARD TEMPLATE
      ------------------------------------------------------------------------ */
   function renderProductCard(product) {
+    const isPaused = Boolean(STORE_CONFIG.ordersPaused);
+    const isOos = isPaused || !product.inStock;
     const discount = getDiscountPercent(product.price, product.compareAtPrice);
-    const isAccentBadge = ["Bestseller", "Limited", "New"].includes(product.badge);
+    const badgeText = isOos ? "Out of Stock" : product.badge;
+    const isAccentBadge = !isOos && ["Bestseller", "Limited", "New"].includes(product.badge);
 
     return `
-      <article class="product-card">
+      <article class="product-card ${isOos ? "product-card--oos" : ""}">
         <a class="product-card__media" href="product.html?id=${product.id}">
           ${
-            product.badge
-              ? `<span class="product-badge ${isAccentBadge ? "product-badge--accent" : ""}">${escapeHtml(product.badge)}</span>`
+            badgeText
+              ? `<span class="product-badge ${isOos ? "product-badge--oos" : isAccentBadge ? "product-badge--accent" : ""}">${escapeHtml(badgeText)}</span>`
               : ""
           }
           <img
@@ -355,8 +358,8 @@
             alt="${escapeHtml(product.alt)}"
             loading="lazy"
             decoding="async"
-            width="600"
-            height="800"
+            width="682"
+            height="875"
           />
         </a>
         <div class="product-card__body">
@@ -373,14 +376,15 @@
             }
             ${discount > 0 ? `<span class="price-off">${discount}% OFF</span>` : ""}
           </div>
+          <div style="font-size: 11.5px; color: var(--text-dim);">
+            ${escapeHtml(product.sizePriceNote || "Same price for all sizes")}
+          </div>
           <div class="product-card__actions">
-            <button
-              type="button"
-              class="btn btn--outline btn--sm btn--full"
-              data-quick-add="${product.id}"
-            >
-              Add to Bag
-            </button>
+            ${
+              isOos
+                ? `<a class="btn btn--outline btn--sm btn--full" href="product.html?id=${product.id}">Out of Stock • View</a>`
+                : `<button type="button" class="btn btn--outline btn--sm btn--full" data-quick-add="${product.id}">Add to Bag</button>`
+            }
           </div>
         </div>
       </article>
@@ -489,9 +493,34 @@
      8. HOME PAGE INIT
      ------------------------------------------------------------------------ */
   function initHomePage() {
+    const liveGrid = document.getElementById("home-products-grid");
+    if (liveGrid && PRODUCTS.length > 0) {
+      liveGrid.innerHTML = PRODUCTS.map(renderProductCard).join("");
+      bindQuickAddButtons(liveGrid);
+    }
+
+    const pauseSlot = document.getElementById("home-pause-banner");
+    if (pauseSlot && STORE_CONFIG.ordersPaused) {
+      pauseSlot.innerHTML = `
+        <div class="pause-banner" role="note">
+          <div>
+            <strong>${escapeHtml(STORE_CONFIG.pauseTitle)}</strong>
+            <p>${escapeHtml(STORE_CONFIG.pauseMessage)}</p>
+          </div>
+          <a class="btn btn--whatsapp btn--sm" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Notify Me on WhatsApp</a>
+        </div>
+      `;
+    }
+
     const vaultGrid = document.getElementById("drop-vault-grid");
     if (vaultGrid) {
-      vaultGrid.innerHTML = renderDropVaultCards();
+      if (PRODUCTS.length > 0) {
+        vaultGrid.className = "product-grid product-grid--3";
+        vaultGrid.innerHTML = PRODUCTS.map(renderProductCard).join("");
+        bindQuickAddButtons(vaultGrid);
+      } else {
+        vaultGrid.innerHTML = renderDropVaultCards();
+      }
     }
 
     const featuredGrid = document.getElementById("featured-products");
@@ -547,11 +576,24 @@
       return;
     }
 
-    const allowedFilters = ["all", "tshirts", "oversized-tees", "hoodies", "caps"];
+    const allowedFilters = ["all", "oversized-tees", "hoodies", "caps"];
     const params = new URLSearchParams(window.location.search);
     let activeFilter = params.get("category") || "all";
     if (!allowedFilters.includes(activeFilter)) {
       activeFilter = "all";
+    }
+
+    const shopPauseSlot = document.getElementById("shop-pause-banner");
+    if (shopPauseSlot && STORE_CONFIG.ordersPaused) {
+      shopPauseSlot.innerHTML = `
+        <div class="pause-banner" role="note">
+          <div>
+            <strong>${escapeHtml(STORE_CONFIG.pauseTitle)}</strong>
+            <p>${escapeHtml(STORE_CONFIG.pauseMessage)}</p>
+          </div>
+          <a class="btn btn--whatsapp btn--sm" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Notify Me on WhatsApp</a>
+        </div>
+      `;
     }
 
     function render() {
@@ -600,7 +642,33 @@
   /* ------------------------------------------------------------------------
      10. SIZE CHART MODAL
      ------------------------------------------------------------------------ */
-  function openSizeChart(category) {
+  function renderSizeChartContent(sizeChartKey) {
+    if (!sizeChartKey || typeof SIZE_CHARTS === "undefined" || !SIZE_CHARTS[sizeChartKey]) {
+      return `<p style="color: var(--text-muted); font-size: 14px;">This piece is adjustable free size (one size fits most).</p>`;
+    }
+    const chart = SIZE_CHARTS[sizeChartKey];
+    const headHtml = chart.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+    const bodyHtml = chart.rows
+      .map((r) => `<tr>${r.map((cell, i) => `<td>${i === 0 ? `<strong>${escapeHtml(cell)}</strong>` : `${escapeHtml(cell)}"`}</td>`).join("")}</tr>`)
+      .join("");
+    return `
+      <p style="color: var(--text-muted); font-size: 14px;">${escapeHtml(chart.note)}</p>
+      <table class="size-table">
+        <thead><tr>${headHtml}</tr></thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>
+      ${
+        chart.image
+          ? `<img class="size-chart-img" src="${escapeHtml(chart.image)}" alt="${escapeHtml(chart.imageAlt || chart.title)}" loading="lazy" decoding="async" width="1000" height="1290" />`
+          : ""
+      }
+      <div class="policy-callout" style="margin-top: 14px;">
+        <strong>Important:</strong> There is <strong>no return or exchange policy</strong>. Please check these measurements carefully before buying, or WhatsApp us at ${escapeHtml(STORE_CONFIG.displayPhone)} for sizing help.
+      </div>
+    `;
+  }
+
+  function openSizeChart(sizeChartKey) {
     let modal = document.getElementById("size-chart-modal");
     if (!modal) {
       modal = document.createElement("div");
@@ -621,45 +689,18 @@
       });
     }
 
-    const chart = SIZE_CHART[category] || SIZE_CHART["oversized-tees"];
+    const chart = (typeof SIZE_CHARTS !== "undefined" && SIZE_CHARTS[sizeChartKey]) || null;
     modal.innerHTML = `
       <div class="modal-dialog">
         <div class="modal-head">
-          <h2 id="size-modal-title">${escapeHtml(chart.title)}</h2>
+          <h2 id="size-modal-title">${escapeHtml(chart ? chart.title : "Size Chart")}</h2>
           <button type="button" class="icon-btn" data-close-modal aria-label="Close size chart">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 6 6 18M6 6l12 12"/>
             </svg>
           </button>
         </div>
-        <p style="color: var(--text-muted); font-size: 14px;">${escapeHtml(chart.note)}</p>
-        <table class="size-table">
-          <thead>
-            <tr>
-              <th>Size</th>
-              <th>Chest</th>
-              <th>Length</th>
-              <th>Shoulder</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${chart.rows
-              .map(
-                (r) => `
-                  <tr>
-                    <td><strong>${escapeHtml(r.size)}</strong></td>
-                    <td>${escapeHtml(r.chest)}"</td>
-                    <td>${escapeHtml(r.length)}"</td>
-                    <td>${escapeHtml(r.shoulder)}"</td>
-                  </tr>
-                `
-              )
-              .join("")}
-          </tbody>
-        </table>
-        <div class="policy-callout">
-          <strong>Important:</strong> There is <strong>no return or exchange policy</strong>. Please check these measurements carefully before buying, or WhatsApp us at ${escapeHtml(STORE_CONFIG.displayPhone)} for sizing help.
-        </div>
+        ${renderSizeChartContent(sizeChartKey)}
       </div>
     `;
 
@@ -739,41 +780,94 @@
     const crumbName = document.getElementById("crumb-product-name");
     if (crumbName) crumbName.textContent = product.name;
 
-    let selectedSize = product.sizes.includes("M") ? "M" : product.sizes[0];
+    const isPaused = Boolean(STORE_CONFIG.ordersPaused);
+    const productOos = isPaused || !product.inStock;
+    const oosSizes = new Set(productOos ? product.sizes : product.outOfStockSizes || []);
+    const availableSizes = product.sizes.filter((s) => !oosSizes.has(s));
+    let selectedSize = availableSizes.includes("M")
+      ? "M"
+      : availableSizes[0] || "";
     let quantity = 1;
     const discount = getDiscountPercent(product.price, product.compareAtPrice);
+    const gallery = Array.isArray(product.gallery) && product.gallery.length
+      ? product.gallery
+      : [{ src: product.image, label: "View", alt: product.alt }];
     const waInquiry = buildWhatsAppUrl(
-      `Hi Cloutless! I want to check sizing/material details for ${product.name} (${formatINR(product.price)}).`
+      `Hi Cloutless! Please notify me when ${product.name} (${formatINR(product.price)}) is back in stock.`
     );
 
     root.innerHTML = `
+      ${
+        isPaused
+          ? `
+            <div class="pause-banner" role="note">
+              <div>
+                <strong>${escapeHtml(STORE_CONFIG.pauseTitle)}</strong>
+                <p>${escapeHtml(STORE_CONFIG.pauseMessage)}</p>
+              </div>
+              <a class="btn btn--whatsapp btn--sm" href="${escapeHtml(waInquiry)}" target="_blank" rel="noopener noreferrer">Notify on WhatsApp</a>
+            </div>
+          `
+          : ""
+      }
+
       <div class="product-detail-layout">
-        <div class="pdp-media">
+        <div class="pdp-gallery">
+          <div class="pdp-media">
+            ${
+              productOos
+                ? `<span class="product-badge product-badge--oos">Out of Stock</span>`
+                : product.badge
+                ? `<span class="product-badge product-badge--accent">${escapeHtml(product.badge)}</span>`
+                : ""
+            }
+            <img
+              id="pdp-main-img"
+              src="${escapeHtml(gallery[0].src)}"
+              alt="${escapeHtml(gallery[0].alt)}"
+              width="682"
+              height="875"
+              decoding="async"
+            />
+          </div>
           ${
-            product.badge
-              ? `<span class="product-badge product-badge--accent">${escapeHtml(product.badge)}</span>`
+            gallery.length > 1
+              ? `
+                <div class="pdp-thumbs" role="group" aria-label="Product views">
+                  ${gallery
+                    .map(
+                      (img, idx) => `
+                        <button
+                          type="button"
+                          class="pdp-thumb ${idx === 0 ? "is-active" : ""}"
+                          data-gallery-src="${escapeHtml(img.src)}"
+                          data-gallery-alt="${escapeHtml(img.alt)}"
+                          aria-label="Show ${escapeHtml(img.label)} view"
+                        >
+                          <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy" width="160" height="205" />
+                          <span>${escapeHtml(img.label)}</span>
+                        </button>
+                      `
+                    )
+                    .join("")}
+                </div>
+              `
               : ""
           }
-          <img
-            src="${escapeHtml(product.image)}"
-            alt="${escapeHtml(product.alt)}"
-            width="600"
-            height="800"
-          />
         </div>
 
         <div class="pdp-info">
           <div>
             <div class="section-kicker">
               <span class="live-dot"></span>
-              <span>Drop 01 • ${escapeHtml(product.categoryLabel)}</span>
+              <span>${escapeHtml(product.categoryLabel)}</span>
+              ${product.sku ? `<span style="color: var(--text-dim);">• SKU: ${escapeHtml(product.sku)}</span>` : ""}
             </div>
             <h1 class="pdp-title">${escapeHtml(product.name)}</h1>
-          </div>
-
-          <div class="pdp-rating">
-            <span class="stars" aria-label="${product.rating} out of 5 stars">${starsText(product.rating)}</span>
-            <span><strong>${product.rating}</strong> (${product.reviewCount} reviews)</span>
+            <div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px;">
+              ${(product.tags || ["DROP_001"]).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("")}
+              ${productOos ? `<span class="tag-chip" style="color: var(--text-muted); border-color: var(--border-strong); background: var(--surface);">Out of Stock</span>` : ""}
+            </div>
           </div>
 
           <div class="pdp-price">
@@ -784,7 +878,7 @@
                 : ""
             }
             ${discount > 0 ? `<span class="price-off">${discount}% OFF</span>` : ""}
-            <span class="pdp-tax-note">Inclusive of taxes • Free shipping above ${formatINR(STORE_CONFIG.freeShippingThreshold)}</span>
+            <span class="pdp-tax-note">${escapeHtml(product.sizePriceNote || "Same price for all sizes")} • Inclusive of taxes</span>
           </div>
 
           <p style="color: var(--text-muted);">${escapeHtml(product.shortDescription)}</p>
@@ -792,81 +886,121 @@
           <div class="spec-chips">
             <span class="spec-chip">${escapeHtml(product.color)}</span>
             <span class="spec-chip">${escapeHtml(product.fit)}</span>
+            ${product.printMethod ? `<span class="spec-chip">${escapeHtml(product.printMethod)}</span>` : ""}
           </div>
 
           <div>
             <div class="size-header">
-              <label>Select Size: <span id="selected-size-label" style="color: var(--text);">${escapeHtml(selectedSize)}</span></label>
+              <label>
+                ${
+                  productOos
+                    ? `Sizes <span style="color: var(--accent);">(Currently Out of Stock)</span>`
+                    : `Select Size: <span id="selected-size-label" style="color: var(--text);">${escapeHtml(selectedSize)}</span>`
+                }
+              </label>
               ${
-                product.category !== "caps"
-                  ? `<button type="button" class="size-guide-btn" id="open-size-chart-btn">Check Size Chart</button>`
+                product.sizeChartKey
+                  ? `<button type="button" class="size-guide-btn" id="open-size-chart-btn">View Size Chart</button>`
                   : ""
               }
             </div>
-            <div class="size-grid" role="group" aria-label="Select product size">
+            <div class="size-grid" role="group" aria-label="Product sizes">
               ${product.sizes
-                .map(
-                  (sz) => `
+                .map((sz) => {
+                  const isSzOos = oosSizes.has(sz);
+                  const isSelected = !isSzOos && sz === selectedSize;
+                  return `
                     <button
                       type="button"
-                      class="size-btn ${sz === selectedSize ? "is-active" : ""}"
+                      class="size-btn ${isSzOos ? "is-oos" : isSelected ? "is-active" : ""}"
                       data-size="${escapeHtml(sz)}"
-                      aria-pressed="${sz === selectedSize ? "true" : "false"}"
+                      aria-disabled="${isSzOos ? "true" : "false"}"
+                      aria-pressed="${isSelected ? "true" : "false"}"
+                      ${isSzOos ? 'disabled title="Out of Stock"' : ""}
                     >
                       ${escapeHtml(sz)}
                     </button>
-                  `
-                )
+                  `;
+                })
                 .join("")}
             </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+              ${escapeHtml(product.sizePriceNote || "Same price for all sizes")}${productOos ? " • Crossed-out sizes are currently out of stock." : ""}
+            </p>
           </div>
 
           <div class="policy-callout">
-            <strong>Final Sale — No Returns or Exchanges:</strong> Please check your size carefully before ordering. Unsure between sizes? Ask us on WhatsApp before you buy.
+            <strong>Final Sale — No Returns or Exchanges:</strong> Please check the size chart carefully before ordering once stock reopens.
           </div>
 
-          <div class="qty-row">
-            <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);">Quantity</span>
-            <div class="qty-control">
-              <button type="button" id="pdp-qty-minus" aria-label="Decrease quantity">−</button>
-              <span id="pdp-qty-val">1</span>
-              <button type="button" id="pdp-qty-plus" aria-label="Increase quantity">+</button>
-            </div>
-          </div>
-
-          <div class="pdp-actions">
-            <button type="button" class="btn btn--primary btn--full" id="pdp-add-btn">
-              Add to Bag — ${formatINR(product.price)}
-            </button>
-            <button type="button" class="btn btn--light btn--full" id="pdp-buy-now-btn">
-              Buy Now
-            </button>
-          </div>
-
-          <a class="btn btn--outline btn--full" href="${escapeHtml(waInquiry)}" target="_blank" rel="noopener noreferrer">
-            Ask Fit or Material Question on WhatsApp
-          </a>
+          ${
+            productOos
+              ? `
+                <div class="pdp-actions">
+                  <button type="button" class="btn btn--disabled btn--full" disabled>
+                    Out of Stock — Orders Paused
+                  </button>
+                  <a class="btn btn--whatsapp btn--full" href="${escapeHtml(waInquiry)}" target="_blank" rel="noopener noreferrer">
+                    Notify Me on WhatsApp
+                  </a>
+                </div>
+              `
+              : `
+                <div class="qty-row">
+                  <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);">Quantity</span>
+                  <div class="qty-control">
+                    <button type="button" id="pdp-qty-minus" aria-label="Decrease quantity">−</button>
+                    <span id="pdp-qty-val">1</span>
+                    <button type="button" id="pdp-qty-plus" aria-label="Increase quantity">+</button>
+                  </div>
+                </div>
+                <div class="pdp-actions">
+                  <button type="button" class="btn btn--primary btn--full" id="pdp-add-btn">
+                    Add to Bag — ${formatINR(product.price)}
+                  </button>
+                  <button type="button" class="btn btn--light btn--full" id="pdp-buy-now-btn">
+                    Buy Now
+                  </button>
+                </div>
+              `
+          }
 
           <div class="pdp-trust">
-            <div><strong>COD Active</strong><span>Pay on delivery</span></div>
-            <div><strong>UPI Soon</strong><span>Down right now</span></div>
-            <div><strong>Final Sale</strong><span>Check size first</span></div>
+            <div><strong>${escapeHtml(product.printMethod || "DTG")}</strong><span>Quality finish</span></div>
+            <div><strong>COD Ready</strong><span>UPI soon</span></div>
+            <div><strong>Final Sale</strong><span>No returns</span></div>
           </div>
 
           <div class="accordion">
             <div class="accordion-item is-open">
               <button type="button" class="accordion-trigger" aria-expanded="true">
-                <span>Product &amp; Material Details</span>
+                <span>Product &amp; Fabric Details</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
               <div class="accordion-panel">
                 <p style="margin-bottom: 10px;">${escapeHtml(product.description)}</p>
-                <p style="margin-bottom: 12px; color: var(--text);"><strong>Material:</strong> ${escapeHtml(product.material)}</p>
+                <p style="margin-bottom: 12px; color: var(--text);"><strong>Fabric:</strong> ${escapeHtml(product.material)}</p>
                 <ul class="bullet-list">
                   ${product.details.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
                 </ul>
               </div>
             </div>
+
+            ${
+              product.sizeChartKey
+                ? `
+                  <div class="accordion-item">
+                    <button type="button" class="accordion-trigger" aria-expanded="false">
+                      <span>Size Chart (Inches)</span>
+                      <span class="accordion-icon" aria-hidden="true">+</span>
+                    </button>
+                    <div class="accordion-panel">
+                      ${renderSizeChartContent(product.sizeChartKey)}
+                    </div>
+                  </div>
+                `
+                : ""
+            }
 
             <div class="accordion-item">
               <button type="button" class="accordion-trigger" aria-expanded="false">
@@ -880,11 +1014,11 @@
 
             <div class="accordion-item">
               <button type="button" class="accordion-trigger" aria-expanded="false">
-                <span>Shipping &amp; No-Return Policy</span>
+                <span>Return &amp; Exchange Policy</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
               <div class="accordion-panel">
-                <p>Orders are packed and dispatched directly by our startup team with tracking updates shared on WhatsApp. Free shipping above ${formatINR(STORE_CONFIG.freeShippingThreshold)} (flat ${formatINR(STORE_CONFIG.shippingCharge)} below). <strong>All sales are final — no returns or exchanges.</strong> Please verify your size before placing your order.</p>
+                <p><strong>No returns or exchanges are available.</strong> All orders are final sale. Please double-check the size chart before purchasing once orders reopen.</p>
               </div>
             </div>
           </div>
@@ -892,47 +1026,61 @@
       </div>
     `;
 
-    // Bind size selection
-    const sizeLabel = document.getElementById("selected-size-label");
-    root.querySelectorAll("[data-size]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedSize = btn.getAttribute("data-size");
-        sizeLabel.textContent = selectedSize;
-        root.querySelectorAll("[data-size]").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
+    // Gallery thumbnail switcher (Front / Back)
+    const mainImg = document.getElementById("pdp-main-img");
+    root.querySelectorAll("[data-gallery-src]").forEach((thumb) => {
+      thumb.addEventListener("click", () => {
+        if (mainImg) {
+          mainImg.src = thumb.getAttribute("data-gallery-src");
+          mainImg.alt = thumb.getAttribute("data-gallery-alt") || product.alt;
+        }
+        root.querySelectorAll("[data-gallery-src]").forEach((t) => t.classList.toggle("is-active", t === thumb));
       });
     });
 
-    // Bind quantity stepper
-    const qtyVal = document.getElementById("pdp-qty-val");
-    const addBtn = document.getElementById("pdp-add-btn");
-    function updateQtyDisplay() {
-      qtyVal.textContent = String(quantity);
-      addBtn.textContent = `Add to Bag — ${formatINR(product.price * quantity)}`;
-    }
-    document.getElementById("pdp-qty-minus").addEventListener("click", () => {
-      quantity = Math.max(1, quantity - 1);
-      updateQtyDisplay();
-    });
-    document.getElementById("pdp-qty-plus").addEventListener("click", () => {
-      quantity = Math.min(10, quantity + 1);
-      updateQtyDisplay();
-    });
+    // Bind interactive controls only when in stock
+    if (!productOos) {
+      const sizeLabel = document.getElementById("selected-size-label");
+      root.querySelectorAll("[data-size]").forEach((btn) => {
+        if (btn.disabled) return;
+        btn.addEventListener("click", () => {
+          selectedSize = btn.getAttribute("data-size");
+          if (sizeLabel) sizeLabel.textContent = selectedSize;
+          root.querySelectorAll("[data-size]").forEach((b) => {
+            if (b.disabled) return;
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+        });
+      });
 
-    // Bind Add to Bag & Buy Now
-    addBtn.addEventListener("click", () => addToCart(product.id, selectedSize, quantity));
-    document.getElementById("pdp-buy-now-btn").addEventListener("click", () => {
-      addToCart(product.id, selectedSize, quantity, { silent: true });
-      window.location.href = "cart.html";
-    });
+      const qtyVal = document.getElementById("pdp-qty-val");
+      const addBtn = document.getElementById("pdp-add-btn");
+      function updateQtyDisplay() {
+        qtyVal.textContent = String(quantity);
+        addBtn.textContent = `Add to Bag — ${formatINR(product.price * quantity)}`;
+      }
+      document.getElementById("pdp-qty-minus").addEventListener("click", () => {
+        quantity = Math.max(1, quantity - 1);
+        updateQtyDisplay();
+      });
+      document.getElementById("pdp-qty-plus").addEventListener("click", () => {
+        quantity = Math.min(10, quantity + 1);
+        updateQtyDisplay();
+      });
+
+      addBtn.addEventListener("click", () => addToCart(product.id, selectedSize, quantity));
+      document.getElementById("pdp-buy-now-btn").addEventListener("click", () => {
+        addToCart(product.id, selectedSize, quantity, { silent: true });
+        window.location.href = "cart.html";
+      });
+    }
 
     // Size chart modal trigger
     const sizeChartBtn = document.getElementById("open-size-chart-btn");
-    if (sizeChartBtn) {
-      sizeChartBtn.addEventListener("click", () => openSizeChart(product.category));
+    if (sizeChartBtn && product.sizeChartKey) {
+      sizeChartBtn.addEventListener("click", () => openSizeChart(product.sizeChartKey));
     }
 
     initAccordions(root);
@@ -962,11 +1110,21 @@
       const cart = getCart();
       const totals = getCartTotals(cart);
 
-      if (cart.length === 0) {
+      if (STORE_CONFIG.ordersPaused || cart.length === 0) {
         root.innerHTML = `
           <div class="empty-state">
             ${
-              lastWhatsAppOrderUrl
+              STORE_CONFIG.ordersPaused
+                ? `
+                  <div class="drop-banner__code"><span class="status-pulse"></span>Orders Paused</div>
+                  <h2>OUT OF STOCK FOR NOW</h2>
+                  <p>DROP 001 is live to browse, but orders are temporarily paused for a few days. Tap WhatsApp below and we will notify you first as soon as stock reopens.</p>
+                  <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
+                    <a class="btn btn--whatsapp" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Notify Me on WhatsApp</a>
+                    <a class="btn btn--outline" href="shop.html">Browse Drop 001</a>
+                  </div>
+                `
+                : lastWhatsAppOrderUrl
                 ? `
                   <h2>Order Ready on WhatsApp</h2>
                   <p>We opened WhatsApp with your pre-filled order details. Tap send there to confirm your order directly with our startup team.</p>
