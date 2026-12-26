@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Cloutless wordmark logo on dark background">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Anton&amp;display=swap');
+      .mark {
+        font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+        font-size: 176px;
+        letter-spacing: 7px;
+        fill: #F0ECE4;
+      }
+    </style>
+  </defs>
+  <rect width="1200" height="320" fill="#09090B"/>
+  <text x="580" y="224" text-anchor="middle" class="mark">CLOUTLESS</text>
+  <circle cx="965" cy="126" r="22" fill="#E62E2E"/>
+</svg>

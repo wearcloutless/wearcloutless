@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Cloutless square profile picture logo">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Anton&amp;display=swap');
+      .mark {
+        font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+        font-size: 162px;
+        letter-spacing: 6px;
+        fill: #F0ECE4;
+      }
+      .sub {
+        font-family: 'Space Grotesk', Arial, sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 12px;
+        fill: #9A9893;
+      }
+    </style>
+  </defs>
+  <rect width="1080" height="1080" fill="#09090B"/>
+  <rect x="44" y="44" width="992" height="992" fill="none" stroke="#26262D" stroke-width="3"/>
+  <text x="524" y="575" text-anchor="middle" class="mark">CLOUTLESS</text>
+  <circle cx="888" cy="482" r="20" fill="#E62E2E"/>
+  <text x="540" y="650" text-anchor="middle" class="sub">WEARCLOUTLESS.IN</text>
+</svg>
