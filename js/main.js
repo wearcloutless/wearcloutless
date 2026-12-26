@@ -478,7 +478,7 @@
           Zero demo filler. Real pieces are being finalized right now — T-shirts, oversized tees, hoodies, and caps. Join the early-access list and get the link before it goes public.
         </p>
         <div class="drop-banner__actions">
-          <a class="btn btn--whatsapp" href="${waVip}" target="_blank" rel="noopener noreferrer">Join VIP List on WhatsApp</a>
+          <a class="btn btn--whatsapp" href="${escapeHtml(waVip)}" target="_blank" rel="noopener noreferrer">Join VIP List on WhatsApp</a>
           <a class="btn btn--outline" href="index.html#drop-waitlist">Notify Me by Email</a>
         </div>
       </div>
@@ -843,7 +843,7 @@
             </button>
           </div>
 
-          <a class="btn btn--outline btn--full" href="${waInquiry}" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn--outline btn--full" href="${escapeHtml(waInquiry)}" target="_blank" rel="noopener noreferrer">
             Ask Fit or Material Question on WhatsApp
           </a>
 
@@ -971,7 +971,7 @@
                   <h2>Order Ready on WhatsApp</h2>
                   <p>We opened WhatsApp with your pre-filled order details. Tap send there to confirm your order directly with our startup team.</p>
                   <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
-                    <a class="btn btn--whatsapp" href="${lastWhatsAppOrderUrl}" target="_blank" rel="noopener noreferrer">Open WhatsApp Again</a>
+                    <a class="btn btn--whatsapp" href="${escapeHtml(lastWhatsAppOrderUrl)}" target="_blank" rel="noopener noreferrer">Open WhatsApp Again</a>
                     <a class="btn btn--outline" href="shop.html">Continue Shopping</a>
                   </div>
                 `
@@ -981,7 +981,7 @@
                   <h2>DROP 001 IS LOADING</h2>
                   <p>No items are live yet. Join the early-access list on WhatsApp so you get the first drop link and launch coupon before everyone else.</p>
                   <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
-                    <a class="btn btn--whatsapp" href="${buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage)}" target="_blank" rel="noopener noreferrer">Join VIP List on WhatsApp</a>
+                    <a class="btn btn--whatsapp" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Join VIP List on WhatsApp</a>
                     <a class="btn btn--outline" href="index.html#drop-waitlist">Notify Me by Email</a>
                   </div>
                 `
@@ -1392,7 +1392,7 @@
       const waMsg = `Hi Cloutless!\nName: ${name}\nEmail: ${email}\nTopic: ${topic}\nMessage: ${message}`;
       const waUrl = buildWhatsAppUrl(waMsg);
 
-      status.innerHTML = `Thanks ${escapeHtml(name)}! Your message is ready. <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--whatsapp); text-decoration: underline;">Send instantly on WhatsApp →</a>`;
+      status.innerHTML = `Thanks ${escapeHtml(name)}! Your message is ready. <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--whatsapp); text-decoration: underline;">Send instantly on WhatsApp →</a>`;
       status.style.color = "var(--success)";
       status.style.display = "block";
       showToast("Message ready — reply fastest on WhatsApp!");
