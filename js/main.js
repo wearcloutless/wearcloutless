@@ -99,14 +99,18 @@
     }
   }
 
+  function hasActiveCoupons() {
+    return typeof COUPONS !== "undefined" && Object.keys(COUPONS).length > 0;
+  }
+
   function calculateCouponDiscount(subtotal, code) {
-    if (!code || typeof COUPONS === "undefined") {
+    if (!code || !hasActiveCoupons()) {
       return { valid: false, discount: 0, coupon: null, reason: "" };
     }
     const cleanCode = code.trim().toUpperCase();
     const coupon = COUPONS[cleanCode];
     if (!coupon) {
-      return { valid: false, discount: 0, coupon: null, reason: "Invalid coupon code. Try START10 or CLOUT100." };
+      return { valid: false, discount: 0, coupon: null, reason: "Invalid or expired coupon code." };
     }
     if (subtotal < (coupon.minOrder || 0)) {
       return {
@@ -148,11 +152,33 @@
     updateCartBadges();
   }
 
+  function getAvailableSizes(product) {
+    if (!product || !product.inStock || STORE_CONFIG.ordersPaused) return [];
+    const oos = new Set(product.outOfStockSizes || []);
+    return (product.sizes || []).filter((sz) => !oos.has(sz));
+  }
+
   function addToCart(productId, size, qty = 1, options = {}) {
     const product = getProductById(productId);
     if (!product) return false;
 
-    const chosenSize = size || (product.sizes.includes("M") ? "M" : product.sizes[0]);
+    if (STORE_CONFIG.ordersPaused || !product.inStock) {
+      if (!options.silent) showToast("Orders are temporarily paused (Out of Stock).");
+      return false;
+    }
+
+    const available = getAvailableSizes(product);
+    if (available.length === 0) {
+      if (!options.silent) showToast(`${product.name} is currently out of stock.`);
+      return false;
+    }
+
+    const chosenSize = size || (available.includes("M") ? "M" : available[0]);
+    if (!available.includes(chosenSize)) {
+      if (!options.silent) showToast(`Size ${chosenSize} is out of stock.`);
+      return false;
+    }
+
     const safeQty = Math.max(1, Math.min(10, Number(qty) || 1));
     const cart = getCart();
     const existing = cart.find((item) => item.id === product.id && item.size === chosenSize);
@@ -340,7 +366,8 @@
      ------------------------------------------------------------------------ */
   function renderProductCard(product) {
     const isPaused = Boolean(STORE_CONFIG.ordersPaused);
-    const isOos = isPaused || !product.inStock;
+    const availableSizes = getAvailableSizes(product);
+    const isOos = isPaused || !product.inStock || availableSizes.length === 0;
     const discount = getDiscountPercent(product.price, product.compareAtPrice);
     const badgeText = isOos ? "Out of Stock" : product.badge;
     const isAccentBadge = !isOos && ["Bestseller", "Limited", "New"].includes(product.badge);
@@ -399,7 +426,12 @@
         const id = Number(btn.getAttribute("data-quick-add"));
         const product = getProductById(id);
         if (!product) return;
-        const defaultSize = product.sizes.includes("M") ? "M" : product.sizes[0];
+        const available = getAvailableSizes(product);
+        if (available.length === 0) {
+          showToast(`${product.name} is currently out of stock.`);
+          return;
+        }
+        const defaultSize = available.includes("M") ? "M" : available[0];
         addToCart(id, defaultSize, 1);
       });
     });
@@ -515,7 +547,7 @@
     const vaultGrid = document.getElementById("drop-vault-grid");
     if (vaultGrid) {
       if (PRODUCTS.length > 0) {
-        vaultGrid.className = "product-grid product-grid--3";
+        vaultGrid.className = "product-grid";
         vaultGrid.innerHTML = PRODUCTS.map(renderProductCard).join("");
         bindQuickAddButtons(vaultGrid);
       } else {
@@ -1221,31 +1253,36 @@
           <section class="checkout-panel" aria-labelledby="checkout-heading">
             <h2 class="panel-title" id="checkout-heading">Order &amp; Checkout</h2>
 
-            <!-- Coupon Code Facility -->
-            <div class="coupon-box">
-              <label for="coupon-input" style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);">Have a Coupon Code?</label>
-              ${
-                totals.appliedCoupon
-                  ? `
-                    <div class="coupon-applied">
-                      <span><strong>${escapeHtml(totals.appliedCoupon.code)}</strong> applied — saved ${formatINR(totals.discount)}</span>
-                      <button type="button" class="remove-btn" id="remove-coupon-btn" style="color: var(--text); min-height: 32px;">Remove</button>
-                    </div>
-                  `
-                  : `
-                    <div class="coupon-row">
-                      <input class="text-input" id="coupon-input" type="text" placeholder="Enter code (e.g. START10)" autocomplete="off" />
-                      <button type="button" class="btn btn--outline btn--sm" id="apply-coupon-btn">Apply</button>
-                    </div>
-                    <p style="font-size: 11.5px; color: var(--text-dim);">Try <strong>START10</strong> (10% off) or <strong>CLOUT100</strong> (₹100 off ₹999+)</p>
-                  `
-              }
-              ${
-                couponFeedback.text
-                  ? `<p style="font-size: 12.5px; font-weight: 600; color: ${couponFeedback.isError ? "var(--accent)" : "var(--success)"};">${escapeHtml(couponFeedback.text)}</p>`
-                  : ""
-              }
-            </div>
+            <!-- Coupon Code Facility (auto-hidden when no coupons are active) -->
+            ${
+              hasActiveCoupons()
+                ? `
+                  <div class="coupon-box">
+                    <label for="coupon-input" style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);">Have a Coupon Code?</label>
+                    ${
+                      totals.appliedCoupon
+                        ? `
+                          <div class="coupon-applied">
+                            <span><strong>${escapeHtml(totals.appliedCoupon.code)}</strong> applied — saved ${formatINR(totals.discount)}</span>
+                            <button type="button" class="remove-btn" id="remove-coupon-btn" style="color: var(--text); min-height: 32px;">Remove</button>
+                          </div>
+                        `
+                        : `
+                          <div class="coupon-row">
+                            <input class="text-input" id="coupon-input" type="text" maxlength="24" placeholder="Enter coupon code" autocomplete="off" />
+                            <button type="button" class="btn btn--outline btn--sm" id="apply-coupon-btn">Apply</button>
+                          </div>
+                        `
+                    }
+                    ${
+                      couponFeedback.text
+                        ? `<p style="font-size: 12.5px; font-weight: 600; color: ${couponFeedback.isError ? "var(--accent)" : "var(--success)"};">${escapeHtml(couponFeedback.text)}</p>`
+                        : ""
+                    }
+                  </div>
+                `
+                : ""
+            }
 
             <div class="summary-rows">
               <div class="summary-row">
@@ -1447,7 +1484,9 @@
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const name = form.name.value.trim();
-        const phone = form.phone.value.replace(/\D/g, "");
+        let phone = form.phone.value.replace(/\D/g, "");
+        if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
+        if (phone.length === 11 && phone.startsWith("0")) phone = phone.slice(1);
         const pincode = form.pincode.value.replace(/\D/g, "");
         const address = form.address.value.trim();
 
@@ -1578,7 +1617,7 @@
           // ignore storage errors
         }
         form.reset();
-        showToast("You're on the Drop 02 early-access list!");
+        showToast("You're on the restock & next-drop list!");
       });
     });
   }

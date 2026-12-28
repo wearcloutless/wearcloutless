@@ -53,23 +53,18 @@ const STORE_CONFIG = {
 };
 
 /* --------------------------------------------------------------------------
-   COUPON CODES (Ready for checkout once orders reopen)
+   COUPON CODES — Currently EMPTY to protect your ₹39–₹48 profit margin!
+   To enable a coupon later, uncomment and edit the example below:
    -------------------------------------------------------------------------- */
 const COUPONS = {
-  START10: {
-    code: "START10",
-    type: "percent",
-    value: 10,
-    minOrder: 0,
-    label: "10% off launch offer",
-  },
-  CLOUT100: {
-    code: "CLOUT100",
-    type: "flat",
-    value: 100,
-    minOrder: 999,
-    label: "₹100 off orders ₹999+",
-  },
+  // EXAMPLE:
+  // DROP5: {
+  //   code: "DROP5",
+  //   type: "percent",
+  //   value: 5,
+  //   minOrder: 1000,
+  //   label: "5% off orders ₹1,000+",
+  // },
 };
 
 /* --------------------------------------------------------------------------
