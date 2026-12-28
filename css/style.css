@@ -2535,7 +2535,8 @@ ol {
     scroll-behavior: auto;
   }
   .ticker-track,
-  .status-pulse {
+  .status-pulse,
+  .cl-lock-pulse {
     animation: none;
   }
   *,
@@ -2543,5 +2544,251 @@ ol {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* 22. FULL-SCREEN UNCLOSABLE DROP REBUILD COUNTDOWN OVERLAY
+   -------------------------------------------------------------------------- */
+html.cl-site-locked,
+body.cl-site-locked {
+  overflow: hidden !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.cl-lock-backdrop,
+.cl-lock-backdrop * {
+  box-sizing: border-box;
+}
+
+.cl-lock-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgba(9, 9, 11, 0.72);
+  backdrop-filter: blur(18px) saturate(0.85);
+  -webkit-backdrop-filter: blur(18px) saturate(0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: var(--font-body);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.cl-lock-card {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  background: linear-gradient(180deg, rgba(19, 19, 23, 0.96) 0%, rgba(9, 9, 11, 0.98) 100%);
+  border: 1px solid rgba(240, 236, 228, 0.14);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 48px 36px 40px;
+  text-align: center;
+  color: #f0ece4;
+  margin: auto;
+}
+
+.cl-lock-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #e62e2e;
+}
+
+.cl-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e62e2e;
+  background: rgba(230, 46, 46, 0.1);
+  border: 1px solid rgba(230, 46, 46, 0.4);
+  padding: 7px 14px;
+  margin-bottom: 22px;
+}
+
+.cl-lock-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e62e2e;
+  box-shadow: 0 0 10px #e62e2e;
+  animation: clLockPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes clLockPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 10px #e62e2e;
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+    box-shadow: 0 0 3px #e62e2e;
+  }
+}
+
+.cl-lock-logo {
+  font-family: var(--font-display);
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  color: #f0ece4;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-bottom: 14px;
+  line-height: 1;
+}
+
+.cl-lock-logo .ldot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e62e2e;
+  display: inline-block;
+  margin-left: 7px;
+}
+
+.cl-lock-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 8vw, 52px);
+  line-height: 1.03;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #f0ece4;
+  margin: 0 0 14px;
+  font-weight: 400;
+}
+
+.cl-lock-sub {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #b4b1aa;
+  max-width: 440px;
+  margin: 0 auto 28px;
+}
+
+.cl-lock-timer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 26px;
+}
+
+.cl-lock-unit {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(240, 236, 228, 0.13);
+  padding: 16px 6px 13px;
+}
+
+.cl-lock-num {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 7vw, 44px);
+  line-height: 1;
+  color: #f0ece4;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.cl-lock-lbl {
+  display: block;
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9a9893;
+}
+
+.cl-lock-arrive {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f0ece4;
+  padding: 16px 0 22px;
+  border-top: 1px solid rgba(240, 236, 228, 0.1);
+  line-height: 1.6;
+}
+
+.cl-lock-arrive span {
+  color: #e62e2e;
+}
+
+.cl-lock-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.cl-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid rgba(240, 236, 228, 0.24);
+  color: #f0ece4;
+  background: transparent;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+
+.cl-lock-btn:hover {
+  border-color: #f0ece4;
+  background: rgba(240, 236, 228, 0.08);
+}
+
+.cl-lock-btn--primary {
+  background: #f0ece4;
+  color: #09090b;
+  border-color: #f0ece4;
+}
+
+.cl-lock-btn--primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #09090b;
+}
+
+.cl-lock-foot {
+  margin-top: 20px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b6965;
+}
+
+@media (max-width: 480px) {
+  .cl-lock-card {
+    padding: 34px 18px 28px;
+  }
+  .cl-lock-timer {
+    gap: 6px;
+  }
+  .cl-lock-unit {
+    padding: 13px 4px 10px;
+  }
+  .cl-lock-actions {
+    flex-direction: column;
+  }
+  .cl-lock-btn {
+    width: 100%;
   }
 }

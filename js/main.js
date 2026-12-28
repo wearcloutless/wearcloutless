@@ -1623,7 +1623,199 @@
   }
 
   /* ------------------------------------------------------------------------
-     14. BOOT ON DOM READY
+     14. FULL-SCREEN UNCLOSABLE IST COUNTDOWN LOCK (Controlled via SITE_LOCK)
+     ------------------------------------------------------------------------ */
+  function initSiteLockOverlay() {
+    if (typeof SITE_LOCK === "undefined" || !SITE_LOCK || !SITE_LOCK.enabled) {
+      return;
+    }
+
+    const targetMs = Date.parse(SITE_LOCK.targetIso);
+    if (Number.isNaN(targetMs)) return;
+
+    // Prevent any scrolling behind the popup
+    document.documentElement.classList.add("cl-site-locked");
+    document.body.classList.add("cl-site-locked");
+
+    // Disable focus/interaction on all background page content while locked
+    Array.from(document.body.children).forEach((el) => {
+      if (el.id === "cl-lock-backdrop") return;
+      el.setAttribute("aria-hidden", "true");
+      try {
+        el.inert = true;
+      } catch {
+        // older browsers safely ignore inert
+      }
+    });
+
+    // Avoid duplicate overlays
+    let backdrop = document.getElementById("cl-lock-backdrop");
+    if (backdrop) backdrop.remove();
+
+    const waUrl = buildWhatsAppUrl(
+      SITE_LOCK.whatsappMessage || STORE_CONFIG.vipWhatsAppMessage
+    );
+    const igUrl = STORE_CONFIG.instagramUrl || "https://instagram.com/cloutless.in";
+
+    backdrop = document.createElement("div");
+    backdrop.id = "cl-lock-backdrop";
+    backdrop.className = "cl-lock-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Drop 001 Rebuild Countdown");
+
+    backdrop.innerHTML = `
+      <div class="cl-lock-card">
+        <div class="cl-lock-badge">
+          <span class="cl-lock-pulse" aria-hidden="true"></span>
+          <span>${escapeHtml(SITE_LOCK.badge)}</span>
+        </div>
+        <div>
+          <span class="cl-lock-logo" aria-label="Cloutless">CLOUTLESS<span class="ldot" aria-hidden="true"></span></span>
+        </div>
+        <h2 class="cl-lock-title" id="cl-lock-title">${escapeHtml(SITE_LOCK.titleLine1)}<br/>${escapeHtml(SITE_LOCK.titleLine2)}</h2>
+        <p class="cl-lock-sub" id="cl-lock-sub">${escapeHtml(SITE_LOCK.subtitle)}</p>
+
+        <div class="cl-lock-timer" aria-live="off" aria-label="Countdown to 1 January 2027 12:00 AM IST">
+          <div class="cl-lock-unit">
+            <div class="cl-lock-num" id="cl-cd-days">--</div>
+            <span class="cl-lock-lbl">Days</span>
+          </div>
+          <div class="cl-lock-unit">
+            <div class="cl-lock-num" id="cl-cd-hours">--</div>
+            <span class="cl-lock-lbl">Hours</span>
+          </div>
+          <div class="cl-lock-unit">
+            <div class="cl-lock-num" id="cl-cd-mins">--</div>
+            <span class="cl-lock-lbl">Mins</span>
+          </div>
+          <div class="cl-lock-unit">
+            <div class="cl-lock-num" id="cl-cd-secs">--</div>
+            <span class="cl-lock-lbl">Secs</span>
+          </div>
+        </div>
+
+        <div class="cl-lock-arrive">
+          <span>${escapeHtml(SITE_LOCK.arriveHighlight)}</span> &bull; ${escapeHtml(SITE_LOCK.arriveMeta)}
+        </div>
+
+        <div class="cl-lock-actions">
+          <a class="cl-lock-btn cl-lock-btn--primary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.whatsappLabel)}</a>
+          <a class="cl-lock-btn" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.instagramLabel)}</a>
+        </div>
+
+        <div class="cl-lock-foot">${escapeHtml(SITE_LOCK.footerNote)}</div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    // Block Escape key and prevent scroll keys behind the lock screen
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" || e.key === "Esc") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    const daysEl = document.getElementById("cl-cd-days");
+    const hoursEl = document.getElementById("cl-cd-hours");
+    const minsEl = document.getElementById("cl-cd-mins");
+    const secsEl = document.getElementById("cl-cd-secs");
+    const titleEl = document.getElementById("cl-lock-title");
+    const subEl = document.getElementById("cl-lock-sub");
+
+    // Authoritative world-time offset relative to Date.now()
+    // (Synced from same-origin server HTTP Date header — respects CSP 'self'
+    //  so even visitors with an inaccurate phone clock see true India time!)
+    let serverOffsetMs = 0;
+    let lastRenderedSecond = -1;
+    let arrivedStateApplied = false;
+
+    function pad2(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+    }
+
+    function getTrueNowMs() {
+      return Date.now() + serverOffsetMs;
+    }
+
+    function syncServerClock() {
+      if (location.protocol !== "https:" && location.protocol !== "http:") {
+        return;
+      }
+      const reqStart = Date.now();
+      fetch(window.location.href.split("#")[0], {
+        method: "HEAD",
+        cache: "no-store",
+      })
+        .then((res) => {
+          const dateHeader = res.headers.get("Date");
+          if (!dateHeader) return;
+          const serverMs = Date.parse(dateHeader);
+          if (Number.isNaN(serverMs)) return;
+          // Account for half round-trip latency + ~500ms HTTP Date 1s truncation
+          const rttHalf = (Date.now() - reqStart) / 2;
+          serverOffsetMs = serverMs + 500 + rttHalf - Date.now();
+          lastRenderedSecond = -1;
+          updateCountdown();
+        })
+        .catch(() => {
+          // Offline / blocked HEAD — safely continue using UTC Date.now()
+        });
+    }
+
+    function updateCountdown() {
+      const remainingMs = targetMs - getTrueNowMs();
+
+      if (remainingMs <= 0) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minsEl.textContent = "00";
+        secsEl.textContent = "00";
+        if (!arrivedStateApplied) {
+          arrivedStateApplied = true;
+          if (titleEl) {
+            titleEl.innerHTML = `${escapeHtml(SITE_LOCK.arrivedTitleLine1)}<br/>${escapeHtml(SITE_LOCK.arrivedTitleLine2)}`;
+          }
+          if (subEl) {
+            subEl.textContent = SITE_LOCK.arrivedSubtitle;
+          }
+        }
+        return;
+      }
+
+      const totalSec = Math.floor(remainingMs / 1000);
+      if (totalSec === lastRenderedSecond) return;
+      lastRenderedSecond = totalSec;
+
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      daysEl.textContent = pad2(days);
+      hoursEl.textContent = pad2(hours);
+      minsEl.textContent = pad2(mins);
+      secsEl.textContent = pad2(secs);
+    }
+
+    // Immediate first paint, drift-free 250ms loop, and server clock sync
+    updateCountdown();
+    syncServerClock();
+    setInterval(updateCountdown, 250);
+    // Periodically re-sync world time every 5 minutes and on tab focus
+    setInterval(syncServerClock, 300000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        syncServerClock();
+        updateCountdown();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     15. BOOT ON DOM READY
      ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
     hydrateStoreConfig();
@@ -1639,5 +1831,6 @@
     initContactForm();
     renderFaqs("about-faq-list");
     renderFaqs("contact-faq-list", 4);
+    initSiteLockOverlay();
   });
 })();
