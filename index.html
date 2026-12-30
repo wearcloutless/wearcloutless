@@ -34,7 +34,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#FFFFFF" />
 
-  <link rel="preload" as="image" href="images/sky-hero.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="images/hero-sky-campaign.jpg" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -75,7 +75,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261230v4" />
+  <link rel="stylesheet" href="css/style.css?v=20261230v5" />
 </head>
 <body class="has-hero">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -114,21 +114,19 @@
 
   <main id="main-content">
     <section class="hero" aria-label="Cloutless floating collection showcase">
-      <img
-        class="hero__img"
-        src="images/sky-hero.jpg"
-        alt="Open daylight sky backdrop"
-        width="1344"
-        height="756"
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-      />
-      <div class="sky-stage" aria-hidden="true">
-        <img class="float-garment float-garment--left" src="images/float-acidwash.png" alt="" width="603" height="608" loading="eager" decoding="async" />
-        <img class="float-garment float-garment--center" src="images/float-lavender.png" alt="" width="590" height="614" loading="eager" decoding="async" />
-        <img class="float-garment float-garment--right" src="images/float-fullsleeve.png" alt="" width="594" height="656" loading="eager" decoding="async" />
-      </div>
+      <picture>
+        <source media="(max-width: 720px)" srcset="images/editorial-minimal-sky.jpg" />
+        <img
+          class="hero__img"
+          src="images/hero-sky-campaign.jpg"
+          alt="Cloutless acid-wash script tee, pale lavender Ø CLTS // 01 tee, and heather grey long-sleeve Ø tee billowing naturally in open blue daylight sky"
+          width="1344"
+          height="756"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
       <div class="hero__grad" aria-hidden="true"></div>
       <div class="container hero__overlay">
         <h1 class="hero__eyebrow">Cloutless / Minimal &amp; Streetstyle</h1>
@@ -148,8 +146,7 @@
 
     <section class="editorial-split" aria-label="Design direction">
       <a class="editorial-panel" href="shop.html" data-reveal>
-        <img src="images/sky-editorial.jpg" alt="Deep blue daylight sky backdrop" width="864" height="1152" loading="lazy" decoding="async" />
-        <img class="editorial-float" src="images/float-lavender.png" alt="Cloutless minimal lavender tee floating in open sky" width="590" height="614" loading="lazy" decoding="async" />
+        <img src="images/editorial-minimal-sky.jpg" alt="Cloutless pale lavender Ø CLTS // 01 oversized tee billowing naturally in cerulean blue sky" width="864" height="1152" loading="lazy" decoding="async" />
         <div class="editorial-panel__scrim" aria-hidden="true"></div>
         <span class="editorial-panel__mark">01 / Core</span>
         <div class="editorial-panel__body">
@@ -158,8 +155,7 @@
         </div>
       </a>
       <a class="editorial-panel editorial-panel--deep" href="shop.html?category=oversized" data-reveal style="--delay:100ms;">
-        <img src="images/sky-editorial.jpg" alt="Clear afternoon sky backdrop" width="864" height="1152" loading="lazy" decoding="async" style="filter: brightness(0.72) saturate(0.72);" />
-        <img class="editorial-float editorial-float--alt" src="images/float-acidwash.png" alt="Cloutless acid-wash minimal streetstyle tee floating in open sky" width="603" height="608" loading="lazy" decoding="async" />
+        <img src="images/editorial-streetstyle-sky.jpg" alt="Cloutless acid-wash charcoal gothic script tee billowing naturally in slate-blue afternoon sky" width="864" height="1152" loading="lazy" decoding="async" />
         <div class="editorial-panel__scrim" aria-hidden="true"></div>
         <span class="editorial-panel__mark">02 / Edition</span>
         <div class="editorial-panel__body">
@@ -227,7 +223,7 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=20261230v4" defer></script>
-  <script src="js/main.js?v=20261230v4" defer></script>
+  <script src="js/products.js?v=20261230v5" defer></script>
+  <script src="js/main.js?v=20261230v5" defer></script>
 </body>
 </html>

@@ -910,7 +910,7 @@ main {
   min-height: 580px;
   max-height: 980px;
   overflow: hidden;
-  background: #7ba3c7;
+  background: #2f6999;
 }
 
 .hero__img {
@@ -919,10 +919,16 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 65%;
+  object-position: center 46%;
   transform: scale(1.03);
-  animation: heroSettle 1.8s var(--ease) forwards;
+  animation: heroSettle 2s var(--ease) forwards;
   will-change: transform;
+}
+
+@media (max-width: 720px) {
+  .hero__img {
+    object-position: 50% 48%;
+  }
 }
 
 @keyframes heroSettle {
@@ -939,186 +945,12 @@ main {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(22, 36, 52, 0.34) 0%,
-    rgba(22, 36, 52, 0.0) 32%,
-    rgba(22, 36, 52, 0.22) 100%
+    rgba(10, 26, 46, 0.38) 0%,
+    rgba(10, 26, 46, 0.0) 30%,
+    rgba(10, 26, 46, 0.24) 100%
   );
   pointer-events: none;
   z-index: 1;
-}
-
-/* Floating garments suspended live in open sky */
-.sky-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.float-garment {
-  position: absolute;
-  height: auto;
-  filter: drop-shadow(0 28px 34px rgba(18, 34, 52, 0.26));
-  will-change: transform;
-  user-select: none;
-}
-
-.float-garment--center {
-  width: clamp(190px, 24vw, 350px);
-  left: 50%;
-  top: 46%;
-  transform: translate(-50%, -50%) rotate(3.5deg);
-  animation: floatCenter 7.4s ease-in-out infinite;
-  z-index: 3;
-}
-
-.float-garment--left {
-  width: clamp(150px, 20vw, 295px);
-  left: 19%;
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(-7.5deg);
-  animation: floatLeft 6.6s ease-in-out -1.4s infinite;
-  z-index: 2;
-}
-
-.float-garment--right {
-  width: clamp(150px, 20vw, 290px);
-  left: 81%;
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(-4.5deg);
-  animation: floatRight 7.1s ease-in-out -2.8s infinite;
-  z-index: 2;
-}
-
-@keyframes floatCenter {
-  0%, 100% {
-    transform: translate(-50%, -52%) rotate(3deg);
-  }
-  50% {
-    transform: translate(-50%, -46%) rotate(4.5deg);
-  }
-}
-
-@keyframes floatLeft {
-  0%, 100% {
-    transform: translate(-50%, -47%) rotate(-8.5deg);
-  }
-  50% {
-    transform: translate(-50%, -54%) rotate(-6deg);
-  }
-}
-
-@keyframes floatRight {
-  0%, 100% {
-    transform: translate(-50%, -53%) rotate(-3.5deg);
-  }
-  50% {
-    transform: translate(-50%, -46%) rotate(-5.5deg);
-  }
-}
-
-@media (max-width: 720px) {
-  .float-garment--center {
-    width: 215px;
-    top: 43%;
-    left: 50%;
-  }
-  .float-garment--left {
-    width: 158px;
-    left: 24%;
-    top: 63%;
-  }
-  .float-garment--right {
-    width: 154px;
-    left: 77%;
-    top: 62%;
-  }
-}
-
-/* Editorial split floating garments */
-.editorial-panel .editorial-float {
-  position: absolute;
-  inset: auto;
-  left: 50%;
-  top: 47%;
-  width: clamp(230px, 56%, 400px);
-  height: auto;
-  object-fit: contain;
-  transform: translate(-50%, -50%) rotate(-3deg);
-  filter: drop-shadow(0 26px 32px rgba(10, 22, 38, 0.32));
-  transition: transform 900ms var(--ease);
-  z-index: 2;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.editorial-panel .editorial-float--alt {
-  transform: translate(-50%, -50%) rotate(4deg);
-}
-
-.editorial-panel:hover .editorial-float {
-  transform: translate(-50%, -53%) rotate(-1deg) scale(1.045);
-}
-
-.editorial-panel:hover .editorial-float--alt {
-  transform: translate(-50%, -53%) rotate(2deg) scale(1.045);
-}
-
-.editorial-panel--deep {
-  background: #232a33;
-}
-
-.about-sky-hero {
-  position: relative;
-  width: 100%;
-  height: clamp(320px, 46vw, 460px);
-  overflow: hidden;
-  background: #7ba3c7;
-}
-
-.about-sky-hero .sky-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 62%;
-}
-
-.about-sky-hero .float-garment--left {
-  width: clamp(115px, 18vw, 230px);
-  left: 22%;
-  top: 52%;
-}
-
-.about-sky-hero .float-garment--center {
-  width: clamp(138px, 21vw, 265px);
-  left: 50%;
-  top: 48%;
-}
-
-.about-sky-hero .float-garment--right {
-  width: clamp(115px, 18vw, 225px);
-  left: 78%;
-  top: 52%;
-}
-
-@media (max-width: 720px) {
-  .about-sky-hero .float-garment--left {
-    width: 122px;
-    left: 20%;
-    top: 54%;
-  }
-  .about-sky-hero .float-garment--center {
-    width: 152px;
-    left: 50%;
-    top: 48%;
-  }
-  .about-sky-hero .float-garment--right {
-    width: 120px;
-    left: 80%;
-    top: 54%;
-  }
 }
 
 .hero__overlay {
@@ -1486,18 +1318,22 @@ main {
   background: #dfddd8;
 }
 
-.editorial-panel img:not(.editorial-float) {
+.editorial-panel--deep {
+  background: #1c324a;
+}
+
+.editorial-panel img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 46%;
   transition: transform 900ms var(--ease);
   will-change: transform;
 }
 
-.editorial-panel:hover img:not(.editorial-float) {
+.editorial-panel:hover img {
   transform: scale(1.035);
 }
 
@@ -2298,8 +2134,7 @@ main {
     opacity: 1 !important;
     transform: none !important;
   }
-  .hero__img,
-  .float-garment {
+  .hero__img {
     animation: none !important;
   }
   main {
