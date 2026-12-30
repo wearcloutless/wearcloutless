@@ -1318,12 +1318,12 @@
                 `
                 : PRODUCTS.length === 0
                 ? `
-                  <div class="drop-banner__code"><span class="status-pulse"></span>Pre-Launch</div>
-                  <h2>DROP 001 IS LOADING</h2>
-                  <p>No items are live yet. Join the early-access list on WhatsApp so you get the first drop link and launch coupon before everyone else.</p>
+                  <div class="drop-banner__code"><span class="status-pulse"></span>DROP-001</div>
+                  <h2>Check Back Shortly</h2>
+                  <p>Browse our live DROP-001 lineup or message us on WhatsApp for order and sizing help.</p>
                   <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
-                    <a class="btn btn--whatsapp" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Join VIP List on WhatsApp</a>
-                    <a class="btn btn--outline" href="index.html#drop-waitlist">Notify Me by Email</a>
+                    <a class="btn btn--whatsapp" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+                    <a class="btn btn--outline" href="index.html">Back Home</a>
                   </div>
                 `
                 : `
@@ -1772,7 +1772,7 @@
           // ignore storage errors
         }
         form.reset();
-        showToast("You're on the restock & next-drop list!");
+        showToast("Subscribed — we'll ping you about future drops!");
       });
     });
   }
