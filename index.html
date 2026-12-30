@@ -35,32 +35,74 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#09090B" />
+  <meta name="geo.region" content="IN" />
+  <meta name="geo.placename" content="India" />
+  <link rel="alternate" hreflang="en-IN" href="https://wearcloutless.in/" />
+  <link rel="alternate" hreflang="x-default" href="https://wearcloutless.in/" />
+  <link rel="alternate" type="text/plain" href="https://wearcloutless.in/llms.txt" title="Cloutless Brand &amp; Product Guide for AI Search" />
 
   <!-- Preload Hero Image for Faster First Paint -->
   <link rel="preload" as="image" href="images/lookbook-about.jpg" fetchpriority="high" />
 
-  <!-- Structured Data (Organization & Website) -->
+  <!-- Structured Data (ClothingStore, WebSite & DROP-001 ItemList) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "ClothingStore",
+        "@id": "https://wearcloutless.in/#store",
         "name": "Cloutless",
+        "alternateName": "Cloutless India",
         "url": "https://wearcloutless.in/",
         "logo": "https://wearcloutless.in/brand/cloutless-dp-square.png",
         "image": "https://wearcloutless.in/images/og-cover.jpg",
-        "description": "Independent Indian streetwear startup offering T-shirts, oversized t-shirts, hoodies, and caps.",
+        "description": "Independent Indian streetwear brand offering 240 GSM acid wash oversized tees, 260 GSM TriLayer terry oversized tees, classic crew tees, full sleeve tees, 400 GSM hoodies, and embroidered caps with Cash on Delivery across India.",
         "email": "wearcloutless@gmail.com",
         "telephone": "+91-93130-25584",
-        "areaServed": "IN",
-        "priceRange": "₹429 - ₹1149"
+        "areaServed": { "@type": "Country", "name": "India" },
+        "currenciesAccepted": "INR",
+        "paymentAccepted": "Cash on Delivery",
+        "priceRange": "₹429 - ₹1149",
+        "sameAs": [
+          "https://www.instagram.com/wearcloutless.in/"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+91-93130-25584",
+          "contactType": "customer support",
+          "areaServed": "IN",
+          "availableLanguage": ["English", "Hindi"]
+        },
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "IN",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+        }
       },
       {
         "@type": "WebSite",
+        "@id": "https://wearcloutless.in/#website",
         "name": "Cloutless",
         "url": "https://wearcloutless.in/",
-        "inLanguage": "en-IN"
+        "inLanguage": "en-IN",
+        "publisher": { "@id": "https://wearcloutless.in/#store" }
+      },
+      {
+        "@type": "ItemList",
+        "name": "Cloutless DROP-001 Streetwear Collection",
+        "numberOfItems": 9,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "url": "https://wearcloutless.in/product.html?id=1", "name": "CLOUTLESS AW // 001 — Acid Wash Overpass Tee (₹799)" },
+          { "@type": "ListItem", "position": 2, "url": "https://wearcloutless.in/product.html?id=2", "name": "CLOUTLESS AW2 // 001 — Acid Wash Gothic Eagle Tee (₹899)" },
+          { "@type": "ListItem", "position": 3, "url": "https://wearcloutless.in/product.html?id=3", "name": "CLOUTLESS CENTRO // 001 — Terry Oversized Tee (₹579)" },
+          { "@type": "ListItem", "position": 4, "url": "https://wearcloutless.in/product.html?id=4", "name": "CLOUTLESS TYPOM // 001 — Gothic Wordmark Terry Tee (₹579)" },
+          { "@type": "ListItem", "position": 5, "url": "https://wearcloutless.in/product.html?id=5", "name": "CLOUTLESS MULTI // 001 — Classic Crew Tee (₹429)" },
+          { "@type": "ListItem", "position": 6, "url": "https://wearcloutless.in/product.html?id=6", "name": "CLOUTLESS FS // 001 — Full Sleeve Essential Tee (₹499)" },
+          { "@type": "ListItem", "position": 7, "url": "https://wearcloutless.in/product.html?id=7", "name": "CLOUTLESS JP // 001 — Katakana 400 GSM Hoodie (₹1,149)" },
+          { "@type": "ListItem", "position": 8, "url": "https://wearcloutless.in/product.html?id=8", "name": "CLOUTLESS ZP // 001 — Full-Zip 400 GSM Hoodie (₹1,099)" },
+          { "@type": "ListItem", "position": 9, "url": "https://wearcloutless.in/product.html?id=9", "name": "CLOUTLESS DAD // 001 — Signal Embroidered Cap (₹499)" }
+        ]
       }
     ]
   }
@@ -71,7 +113,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261230g" />
+  <link rel="stylesheet" href="css/style.css?v=20261230h" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -370,7 +412,7 @@
     </svg>
   </a>
 
-  <script src="js/products.js?v=20261230g" defer></script>
-  <script src="js/main.js?v=20261230g" defer></script>
+  <script src="js/products.js?v=20261230h" defer></script>
+  <script src="js/main.js?v=20261230h" defer></script>
 </body>
 </html>

@@ -827,31 +827,70 @@
     const ogImg = document.querySelector('meta[property="og:image"]');
     if (ogImg) ogImg.setAttribute("content", `${STORE_CONFIG.domain}/${product.image}`);
 
-    // Dynamically inject valid schema.org/Product JSON-LD for Google Rich Results
+    // Dynamically inject rich schema.org/Product + BreadcrumbList JSON-LD for Google & AI Search
     const existingSchema = document.getElementById("product-schema");
     if (existingSchema) existingSchema.remove();
     const schemaScript = document.createElement("script");
     schemaScript.type = "application/ld+json";
     schemaScript.id = "product-schema";
+    const galleryImages = Array.isArray(product.gallery) && product.gallery.length
+      ? product.gallery.map((g) => `${STORE_CONFIG.domain}/${g.src}`)
+      : [`${STORE_CONFIG.domain}/${product.image}`];
     const productSchema = {
       "@context": "https://schema.org",
-      "@type": "Product",
-      name: product.name,
-      image: [`${STORE_CONFIG.domain}/${product.image}`],
-      description: product.shortDescription,
-      brand: { "@type": "Brand", name: STORE_CONFIG.brandName },
-      category: product.categoryLabel,
-      color: product.color,
-      offers: {
-        "@type": "Offer",
-        url: `${STORE_CONFIG.domain}/product.html?id=${product.id}`,
-        priceCurrency: "INR",
-        price: Number(product.price),
-        availability: product.inStock
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
-        seller: { "@type": "Organization", name: STORE_CONFIG.brandName },
-      },
+      "@graph": [
+        {
+          "@type": "Product",
+          name: product.name,
+          sku: product.sku || `CL-${product.id}`,
+          mpn: product.sku || `CL-${product.id}`,
+          image: galleryImages,
+          description: product.description || product.shortDescription,
+          material: product.material || undefined,
+          brand: { "@type": "Brand", name: STORE_CONFIG.brandName },
+          category: product.categoryLabel,
+          color: Array.isArray(product.colors) && product.colors.length
+            ? product.colors.map((c) => c.name).join(", ")
+            : product.color,
+          offers: {
+            "@type": "Offer",
+            url: `${STORE_CONFIG.domain}/product.html?id=${product.id}`,
+            priceCurrency: "INR",
+            price: Number(product.price),
+            priceValidUntil: "2027-12-31",
+            availability: product.inStock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+            itemCondition: "https://schema.org/NewCondition",
+            seller: { "@type": "Organization", name: STORE_CONFIG.brandName },
+            hasMerchantReturnPolicy: {
+              "@type": "MerchantReturnPolicy",
+              applicableCountry: "IN",
+              returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+            },
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingRate: {
+                "@type": "MonetaryAmount",
+                value: product.price >= STORE_CONFIG.freeShippingThreshold ? 0 : STORE_CONFIG.shippingCharge,
+                currency: "INR",
+              },
+              shippingDestination: {
+                "@type": "DefinedRegion",
+                addressCountry: "IN",
+              },
+            },
+          },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${STORE_CONFIG.domain}/` },
+            { "@type": "ListItem", position: 2, name: "DROP-001", item: `${STORE_CONFIG.domain}/shop.html` },
+            { "@type": "ListItem", position: 3, name: product.name, item: `${STORE_CONFIG.domain}/product.html?id=${product.id}` },
+          ],
+        },
+      ],
     };
     schemaScript.textContent = JSON.stringify(productSchema);
     document.head.appendChild(schemaScript);

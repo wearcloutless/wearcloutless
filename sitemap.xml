@@ -1,72 +1,128 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://wearcloutless.in/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/og-cover.jpg</image:loc>
+      <image:title>Cloutless India — DROP-001 Streetwear</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/shop.html</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <priority>0.95</priority>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=1</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/AW-B1.jpg</image:loc>
+      <image:title>CLOUTLESS AW // 001 — Acid Wash Overpass Tee (240 GSM)</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=2</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/AW2-B1.jpg</image:loc>
+      <image:title>CLOUTLESS AW2 // 001 — Acid Wash Gothic Eagle Tee (240 GSM)</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=3</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/CENTRO-F5.jpg</image:loc>
+      <image:title>CLOUTLESS CENTRO // 001 — Terry Oversized Tee (260 GSM)</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=4</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/TYPO-F1.jpg</image:loc>
+      <image:title>CLOUTLESS TYPOM // 001 — Gothic Wordmark Terry Tee (260 GSM)</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=5</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/MULTI-F1.jpg</image:loc>
+      <image:title>CLOUTLESS MULTI // 001 — Classic Crew Tee (180 GSM)</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=6</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/FS-F1.jpg</image:loc>
+      <image:title>CLOUTLESS FS // 001 — Full Sleeve Essential Tee (180 GSM)</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=7</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/JP-B1.jpg</image:loc>
+      <image:title>CLOUTLESS JP // 001 — Katakana 400 GSM Oversized Hoodie</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=8</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/ZP-F1.jpg</image:loc>
+      <image:title>CLOUTLESS ZP // 001 — Full-Zip 400 GSM Heavyweight Hoodie</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/product.html?id=9</loc>
     <lastmod>2026-12-30</lastmod>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/drop001/DAD-F1.jpg</image:loc>
+      <image:title>CLOUTLESS DAD // 001 — Signal Embroidered Baseball Cap</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/about.html</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://wearcloutless.in/contact.html</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://wearcloutless.in/llms.txt</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>
