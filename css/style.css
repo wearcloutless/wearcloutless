@@ -2602,6 +2602,58 @@ body.cl-site-locked {
   background: #e62e2e;
 }
 
+.cl-lock-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(240, 236, 228, 0.05);
+  border: 1px solid rgba(240, 236, 228, 0.18);
+  color: #f0ece4;
+  cursor: pointer;
+  padding: 0;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.cl-lock-close:hover,
+.cl-lock-close:focus-visible {
+  background: rgba(230, 46, 46, 0.18);
+  border-color: #e62e2e;
+  color: #ffffff;
+  outline: none;
+}
+
+.cl-lock-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 14px;
+  background: transparent;
+  border: 0;
+  color: #b4b1aa;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color var(--t-fast);
+}
+
+.cl-lock-dismiss:hover,
+.cl-lock-dismiss:focus-visible {
+  color: #f0ece4;
+  outline: none;
+}
+
 .cl-lock-badge {
   display: inline-flex;
   align-items: center;

@@ -1623,23 +1623,39 @@
   }
 
   /* ------------------------------------------------------------------------
-     14. FULL-SCREEN UNCLOSABLE IST COUNTDOWN LOCK (Controlled via SITE_LOCK)
+     14. FULL-SCREEN IST COUNTDOWN POPUP (Controlled via SITE_LOCK)
      ------------------------------------------------------------------------ */
   function initSiteLockOverlay() {
     if (typeof SITE_LOCK === "undefined" || !SITE_LOCK || !SITE_LOCK.enabled) {
       return;
     }
 
+    const DISMISS_KEY = "cloutless_drop_popup_dismissed_v1";
+    const isDismissible = SITE_LOCK.dismissible !== false;
+
+    if (isDismissible) {
+      try {
+        if (sessionStorage.getItem(DISMISS_KEY) === "1") {
+          return;
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+
     const targetMs = Date.parse(SITE_LOCK.targetIso);
     if (Number.isNaN(targetMs)) return;
 
-    // Prevent any scrolling behind the popup
+    // Prevent scrolling behind the popup while open
     document.documentElement.classList.add("cl-site-locked");
     document.body.classList.add("cl-site-locked");
 
-    // Disable focus/interaction on all background page content while locked
-    Array.from(document.body.children).forEach((el) => {
-      if (el.id === "cl-lock-backdrop") return;
+    // Track elements we temporarily mark hidden/inert so we restore cleanly on close
+    const backgroundEls = Array.from(document.body.children).filter(
+      (el) => el.id !== "cl-lock-backdrop"
+    );
+    const prevAriaHidden = backgroundEls.map((el) => el.getAttribute("aria-hidden"));
+    backgroundEls.forEach((el) => {
       el.setAttribute("aria-hidden", "true");
       try {
         el.inert = true;
@@ -1664,8 +1680,23 @@
     backdrop.setAttribute("aria-modal", "true");
     backdrop.setAttribute("aria-label", "Drop 001 Rebuild Countdown");
 
+    const closeBtnHtml = isDismissible
+      ? `<button type="button" class="cl-lock-close" id="cl-lock-close" aria-label="Close popup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>`
+      : "";
+
+    const dismissBtnHtml = isDismissible
+      ? `<div><button type="button" class="cl-lock-dismiss" id="cl-lock-dismiss">${escapeHtml(
+          SITE_LOCK.dismissLabel || "Close & Browse Website →"
+        )}</button></div>`
+      : "";
+
     backdrop.innerHTML = `
       <div class="cl-lock-card">
+        ${closeBtnHtml}
         <div class="cl-lock-badge">
           <span class="cl-lock-pulse" aria-hidden="true"></span>
           <span>${escapeHtml(SITE_LOCK.badge)}</span>
@@ -1703,6 +1734,7 @@
           <a class="cl-lock-btn cl-lock-btn--primary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.whatsappLabel)}</a>
           <a class="cl-lock-btn" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.instagramLabel)}</a>
         </div>
+        ${dismissBtnHtml}
 
         <div class="cl-lock-foot">${escapeHtml(SITE_LOCK.footerNote)}</div>
       </div>
@@ -1710,13 +1742,77 @@
 
     document.body.appendChild(backdrop);
 
-    // Block Escape key and prevent scroll keys behind the lock screen
-    document.addEventListener("keydown", (e) => {
+    let tickTimerId = null;
+    let syncTimerId = null;
+    let closed = false;
+
+    function onKeyDown(e) {
       if (e.key === "Escape" || e.key === "Esc") {
-        e.preventDefault();
-        e.stopPropagation();
+        if (isDismissible) {
+          closeOverlay();
+        } else {
+          e.preventDefault();
+          e.stopPropagation();
+        }
       }
-    }, true);
+    }
+
+    function onVisibilityChange() {
+      if (!document.hidden && !closed) {
+        syncServerClock();
+        updateCountdown();
+      }
+    }
+
+    function closeOverlay() {
+      if (closed) return;
+      closed = true;
+      if (tickTimerId) clearInterval(tickTimerId);
+      if (syncTimerId) clearInterval(syncTimerId);
+      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+
+      document.documentElement.classList.remove("cl-site-locked");
+      document.body.classList.remove("cl-site-locked");
+
+      backgroundEls.forEach((el, idx) => {
+        if (prevAriaHidden[idx] === null) {
+          el.removeAttribute("aria-hidden");
+        } else {
+          el.setAttribute("aria-hidden", prevAriaHidden[idx]);
+        }
+        try {
+          el.inert = false;
+        } catch {
+          // ignore
+        }
+      });
+
+      backdrop.remove();
+
+      try {
+        sessionStorage.setItem(DISMISS_KEY, "1");
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown, true);
+
+    if (isDismissible) {
+      const closeBtn = document.getElementById("cl-lock-close");
+      const dismissBtn = document.getElementById("cl-lock-dismiss");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", closeOverlay);
+        closeBtn.focus();
+      }
+      if (dismissBtn) {
+        dismissBtn.addEventListener("click", closeOverlay);
+      }
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeOverlay();
+      });
+    }
 
     const daysEl = document.getElementById("cl-cd-days");
     const hoursEl = document.getElementById("cl-cd-hours");
@@ -1741,7 +1837,7 @@
     }
 
     function syncServerClock() {
-      if (location.protocol !== "https:" && location.protocol !== "http:") {
+      if (closed || (location.protocol !== "https:" && location.protocol !== "http:")) {
         return;
       }
       const reqStart = Date.now();
@@ -1750,6 +1846,7 @@
         cache: "no-store",
       })
         .then((res) => {
+          if (closed) return;
           const dateHeader = res.headers.get("Date");
           if (!dateHeader) return;
           const serverMs = Date.parse(dateHeader);
@@ -1766,6 +1863,7 @@
     }
 
     function updateCountdown() {
+      if (closed) return;
       const remainingMs = targetMs - getTrueNowMs();
 
       if (remainingMs <= 0) {
@@ -1803,15 +1901,10 @@
     // Immediate first paint, drift-free 250ms loop, and server clock sync
     updateCountdown();
     syncServerClock();
-    setInterval(updateCountdown, 250);
+    tickTimerId = setInterval(updateCountdown, 250);
     // Periodically re-sync world time every 5 minutes and on tab focus
-    setInterval(syncServerClock, 300000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        syncServerClock();
-        updateCountdown();
-      }
-    });
+    syncTimerId = setInterval(syncServerClock, 300000);
+    document.addEventListener("visibilitychange", onVisibilityChange);
   }
 
   /* ------------------------------------------------------------------------

@@ -53,23 +53,25 @@ const STORE_CONFIG = {
 };
 
 /* --------------------------------------------------------------------------
-   SITE LOCK OVERLAY (Unclosable Drop 001 Rebuild Countdown)
+   SITE LOCK OVERLAY (Dismissible Drop 001 Rebuild Countdown)
    --------------------------------------------------------------------------
    - Everything behind this popup (products, pages, cart, size charts) stays
-     100% untouched.
-   - To REMOVE this lock screen later, simply change `enabled: true` below
-     to `enabled: false` and push to GitHub.
+     100% untouched. Visitors can close it via the X button, backdrop click,
+     Escape key, or "Continue to Site" button (remembered for the session).
+   - To REMOVE this popup completely later, set `enabled: true` to `false`
+     and push to GitHub.
    - Target timestamp uses explicit +05:30 offset (exact India Standard Time)
      and automatically syncs to authoritative HTTP server Date header.
    -------------------------------------------------------------------------- */
 const SITE_LOCK = {
   enabled: true,
+  dismissible: true,
   targetIso: "2027-01-01T00:00:00+05:30",
   badge: "Rebuilding Drop 001",
   titleLine1: "Something Bigger",
   titleLine2: "Is Coming.",
   subtitle:
-    "We are recreating DROP 001 from the ground up to bring you something louder and sharper. Everything behind the curtain stays locked until midnight.",
+    "We are recreating DROP 001 from the ground up to bring you something louder and sharper. Browse the current lineup while we prepare the next drop.",
   arriveHighlight: "New Collection Arrives",
   arriveMeta: "01 Jan 2027 • 12:00 AM IST",
   arrivedTitleLine1: "New Collection",
@@ -80,6 +82,7 @@ const SITE_LOCK = {
   whatsappMessage:
     "Hi Cloutless! Please notify me on WhatsApp as soon as the rebuilt DROP 001 goes live on 1 January 2027.",
   instagramLabel: "Follow @cloutless.in",
+  dismissLabel: "Close & Browse Website →",
   footerNote: "wearcloutless.in • No noise. Just Drop 001.",
 };
 
