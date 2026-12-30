@@ -34,7 +34,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#FFFFFF" />
 
-  <link rel="preload" as="image" href="images/lookbook-about.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="images/hero-campaign.jpg" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -48,7 +48,7 @@
         "@id": "https://wearcloutless.in/#store",
         "name": "Cloutless",
         "url": "https://wearcloutless.in/",
-        "logo": "https://wearcloutless.in/brand/cloutless-dp-square.png",
+        "logo": "https://wearcloutless.in/brand/cloutless-dp-luxury-dark.png",
         "image": "https://wearcloutless.in/images/og-cover.jpg",
         "description": "Independent Indian streetwear label focused on heavyweight cuts, minimal graphics, and everyday essentials.",
         "email": "wearcloutless@gmail.com",
@@ -75,7 +75,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261230v2" />
+  <link rel="stylesheet" href="css/style.css?v=20261230v3" />
 </head>
 <body class="has-hero">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -97,7 +97,12 @@
       </div>
 
       <a class="brand-mark" href="index.html" aria-label="Cloutless home">
-        CLOUTLESS<span class="null-glyph" aria-hidden="true">Ø</span>
+        <svg class="brand-mark__mono" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="4.2"/>
+          <line x1="14" y1="50" x2="50" y2="14" stroke="currentColor" stroke-width="4.2" stroke-linecap="square"/>
+        </svg>
+        <span class="brand-mark__sep" aria-hidden="true"></span>
+        <span>CLOUTLESS</span>
       </a>
 
       <div class="header-right">
@@ -111,8 +116,8 @@
     <section class="hero" aria-label="Cloutless lookbook">
       <img
         class="hero__img"
-        src="images/lookbook-about.jpg"
-        alt="Cloutless streetwear editorial lookbook"
+        src="images/hero-campaign.jpg"
+        alt="Cloutless minimal luxury streetwear campaign against pale concrete architecture"
         width="1344"
         height="756"
         loading="eager"
@@ -128,7 +133,7 @@
 
     <section class="section" aria-label="Latest Drop">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <h2 class="section-title">Latest Drop</h2>
           <a class="text-link text-link--lower" href="shop.html">view all</a>
         </div>
@@ -137,14 +142,18 @@
     </section>
 
     <section class="editorial-split" aria-label="Editorial categories">
-      <a class="editorial-panel" href="shop.html?category=oversized">
+      <a class="editorial-panel" href="shop.html?category=oversized" data-reveal>
+        <img src="images/editorial-oversized.jpg" alt="Oversized washed-charcoal heavyweight tee editorial" width="864" height="1152" loading="lazy" decoding="async" />
+        <div class="editorial-panel__scrim" aria-hidden="true"></div>
         <span class="editorial-panel__mark">01 / Silhouette</span>
         <div class="editorial-panel__body">
           <h2 class="editorial-panel__title">Oversized</h2>
           <span class="text-link text-link--lower">explore</span>
         </div>
       </a>
-      <a class="editorial-panel editorial-panel--tone-b" href="shop.html?category=hoodies">
+      <a class="editorial-panel editorial-panel--tone-b" href="shop.html?category=hoodies" data-reveal style="--delay:100ms;">
+        <img src="images/editorial-heavyweight.jpg" alt="Heavyweight stone-grey fleece pullover hoodie editorial" width="864" height="1152" loading="lazy" decoding="async" />
+        <div class="editorial-panel__scrim" aria-hidden="true"></div>
         <span class="editorial-panel__mark">02 / Fleece</span>
         <div class="editorial-panel__body">
           <h2 class="editorial-panel__title">Heavyweight</h2>
@@ -153,7 +162,7 @@
       </a>
     </section>
 
-    <section class="manifesto" aria-label="Brand note">
+    <section class="manifesto" aria-label="Brand note" data-reveal>
       <div class="container">
         <p class="manifesto__text">
           Cloutless is an independent Indian streetwear label built around heavyweight cuts, minimal graphics, and everyday essentials without the fluff.
@@ -211,7 +220,7 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=20261230v2" defer></script>
-  <script src="js/main.js?v=20261230v2" defer></script>
+  <script src="js/products.js?v=20261230v3" defer></script>
+  <script src="js/main.js?v=20261230v3" defer></script>
 </body>
 </html>

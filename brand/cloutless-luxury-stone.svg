@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" fill="none">
+  <rect width="1200" height="260" fill="#F4F4F2"/>
+  <g transform="translate(86, 130)">
+    <circle cx="42" cy="0" r="30" stroke="#111111" stroke-width="5.2"/>
+    <line x1="15.5" y1="26.5" x2="68.5" y2="-26.5" stroke="#111111" stroke-width="5.2" stroke-linecap="square"/>
+  </g>
+  <line x1="202" y1="92" x2="202" y2="168" stroke="#111111" stroke-width="1.6" opacity="0.28"/>
+  <text x="242" y="149" fill="#111111" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="60" font-weight="500" letter-spacing="20">CLOUTLESS</text>
+</svg>

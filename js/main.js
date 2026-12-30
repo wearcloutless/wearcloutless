@@ -282,7 +282,14 @@
       mobileDrawer.setAttribute("aria-hidden", "true");
       mobileDrawer.innerHTML = `
         <div class="drawer-head">
-          <a class="brand-mark" href="index.html">CLOUTLESS<span class="null-glyph" aria-hidden="true">Ø</span></a>
+          <a class="brand-mark" href="index.html" aria-label="Cloutless home">
+            <svg class="brand-mark__mono" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="4.2"/>
+              <line x1="14" y1="50" x2="50" y2="14" stroke="currentColor" stroke-width="4.2" stroke-linecap="square"/>
+            </svg>
+            <span class="brand-mark__sep" aria-hidden="true"></span>
+            <span>CLOUTLESS</span>
+          </a>
           <button type="button" class="drawer-close" data-close-overlay>close</button>
         </div>
         <nav class="mobile-drawer__links" aria-label="Mobile navigation">
@@ -641,8 +648,8 @@
       <div class="placeholder-grid" aria-label="Upcoming release placeholders">
         ${["01", "02", "03", "04"]
           .map(
-            (num) => `
-              <div class="placeholder-frame">
+            (num, idx) => `
+              <div class="placeholder-frame" data-reveal style="--delay:${idx * 70}ms;">
                 <span class="placeholder-frame__idx">${num}</span>
                 <span class="placeholder-frame__lbl">in production</span>
               </div>
@@ -650,7 +657,7 @@
           )
           .join("")}
       </div>
-      <div class="empty-note">
+      <div class="empty-note" data-reveal style="--delay:160ms;">
         <p>${message}</p>
         <a class="btn btn--hairline btn--sm" href="${escapeHtml(
           waUrl(STORE_CONFIG.defaultWhatsAppMessage)
@@ -1640,6 +1647,27 @@
     });
   }
 
+  function initScrollReveals() {
+    const items = document.querySelectorAll("[data-reveal]");
+    if (items.length === 0) return;
+    if (!("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+    items.forEach((el) => io.observe(el));
+  }
+
   /* ------------------------------------------------------------------------
      11. BOOT
      ------------------------------------------------------------------------ */
@@ -1654,5 +1682,6 @@
     initArchive();
     initContact();
     initFooterForms();
+    initScrollReveals();
   });
 })();
