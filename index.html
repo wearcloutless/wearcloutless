@@ -34,7 +34,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#FFFFFF" />
 
-  <link rel="preload" as="image" href="images/hero-campaign.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="images/sky-hero.jpg" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -75,7 +75,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261230v3" />
+  <link rel="stylesheet" href="css/style.css?v=20261230v4" />
 </head>
 <body class="has-hero">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -113,20 +113,25 @@
   </header>
 
   <main id="main-content">
-    <section class="hero" aria-label="Cloutless lookbook">
+    <section class="hero" aria-label="Cloutless floating collection showcase">
       <img
         class="hero__img"
-        src="images/hero-campaign.jpg"
-        alt="Cloutless minimal luxury streetwear campaign against pale concrete architecture"
+        src="images/sky-hero.jpg"
+        alt="Open daylight sky backdrop"
         width="1344"
         height="756"
         loading="eager"
         fetchpriority="high"
         decoding="async"
       />
+      <div class="sky-stage" aria-hidden="true">
+        <img class="float-garment float-garment--left" src="images/float-acidwash.png" alt="" width="603" height="608" loading="eager" decoding="async" />
+        <img class="float-garment float-garment--center" src="images/float-lavender.png" alt="" width="590" height="614" loading="eager" decoding="async" />
+        <img class="float-garment float-garment--right" src="images/float-fullsleeve.png" alt="" width="594" height="656" loading="eager" decoding="async" />
+      </div>
       <div class="hero__grad" aria-hidden="true"></div>
       <div class="container hero__overlay">
-        <h1 class="hero__eyebrow">Cloutless / New Drop</h1>
+        <h1 class="hero__eyebrow">Cloutless / Minimal &amp; Streetwear</h1>
         <a class="hero__cta" href="shop.html">view collection</a>
       </div>
     </section>
@@ -141,22 +146,24 @@
       </div>
     </section>
 
-    <section class="editorial-split" aria-label="Editorial categories">
-      <a class="editorial-panel" href="shop.html?category=oversized" data-reveal>
-        <img src="images/editorial-oversized.jpg" alt="Oversized washed-charcoal heavyweight tee editorial" width="864" height="1152" loading="lazy" decoding="async" />
+    <section class="editorial-split" aria-label="Design direction">
+      <a class="editorial-panel" href="shop.html" data-reveal>
+        <img src="images/sky-editorial.jpg" alt="Deep blue daylight sky backdrop" width="864" height="1152" loading="lazy" decoding="async" />
+        <img class="editorial-float" src="images/float-lavender.png" alt="Cloutless minimal lavender tee floating in open sky" width="590" height="614" loading="lazy" decoding="async" />
         <div class="editorial-panel__scrim" aria-hidden="true"></div>
-        <span class="editorial-panel__mark">01 / Silhouette</span>
+        <span class="editorial-panel__mark">01 / Core</span>
         <div class="editorial-panel__body">
-          <h2 class="editorial-panel__title">Oversized</h2>
+          <h2 class="editorial-panel__title">Minimal</h2>
           <span class="text-link text-link--lower">explore</span>
         </div>
       </a>
-      <a class="editorial-panel editorial-panel--tone-b" href="shop.html?category=hoodies" data-reveal style="--delay:100ms;">
-        <img src="images/editorial-heavyweight.jpg" alt="Heavyweight stone-grey fleece pullover hoodie editorial" width="864" height="1152" loading="lazy" decoding="async" />
+      <a class="editorial-panel editorial-panel--deep" href="shop.html?category=oversized" data-reveal style="--delay:100ms;">
+        <img src="images/sky-editorial.jpg" alt="Clear afternoon sky backdrop" width="864" height="1152" loading="lazy" decoding="async" style="filter: brightness(0.72) saturate(0.72);" />
+        <img class="editorial-float editorial-float--alt" src="images/float-acidwash.png" alt="Cloutless acid-wash minimal streetwear tee floating in open sky" width="603" height="608" loading="lazy" decoding="async" />
         <div class="editorial-panel__scrim" aria-hidden="true"></div>
-        <span class="editorial-panel__mark">02 / Fleece</span>
+        <span class="editorial-panel__mark">02 / Edition</span>
         <div class="editorial-panel__body">
-          <h2 class="editorial-panel__title">Heavyweight</h2>
+          <h2 class="editorial-panel__title">Streetwear</h2>
           <span class="text-link text-link--lower">explore</span>
         </div>
       </a>
@@ -165,7 +172,7 @@
     <section class="manifesto" aria-label="Brand note" data-reveal>
       <div class="container">
         <p class="manifesto__text">
-          Cloutless is an independent Indian streetwear label built around heavyweight cuts, minimal graphics, and everyday essentials without the fluff.
+          Cloutless centers on clean minimal essentials, balanced with select streetwear silhouettes carrying a restrained, quiet touch.
         </p>
         <a class="text-link text-link--lower" href="about.html">read our story</a>
       </div>
@@ -220,7 +227,7 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=20261230v3" defer></script>
-  <script src="js/main.js?v=20261230v3" defer></script>
+  <script src="js/products.js?v=20261230v4" defer></script>
+  <script src="js/main.js?v=20261230v4" defer></script>
 </body>
 </html>
