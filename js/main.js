@@ -1826,7 +1826,7 @@
     const waUrl = buildWhatsAppUrl(
       SITE_LOCK.whatsappMessage || STORE_CONFIG.vipWhatsAppMessage
     );
-    const igUrl = STORE_CONFIG.instagramUrl || "https://instagram.com/cloutless.in";
+    const igUrl = STORE_CONFIG.instagramUrl || "https://www.instagram.com/wearcloutless.in/";
 
     backdrop = document.createElement("div");
     backdrop.id = "cl-lock-backdrop";

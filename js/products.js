@@ -16,8 +16,8 @@ const STORE_CONFIG = {
   whatsappNumber: "919313025584",
   displayPhone: "+91 93130 25584",
   email: "wearcloutless@gmail.com",
-  instagramHandle: "@cloutless.in",
-  instagramUrl: "https://instagram.com/cloutless.in",
+  instagramHandle: "@wearcloutless.in",
+  instagramUrl: "https://www.instagram.com/wearcloutless.in/",
   studioDispatch:
     "Independent Startup — Packed & dispatched directly through our fulfillment partner with updates sent on WhatsApp.",
 
@@ -77,7 +77,7 @@ const SITE_LOCK = {
   whatsappLabel: "WhatsApp Updates",
   whatsappMessage:
     "Hi Cloutless! Please notify me on WhatsApp as soon as DROP-001 unlocks on 1 January 2027.",
-  instagramLabel: "Follow @cloutless.in",
+  instagramLabel: "Follow @wearcloutless.in",
   dismissLabel: "Close & Browse Website →",
   footerNote: "wearcloutless.in • No noise. Just Drop-001.",
 };

@@ -31,7 +31,7 @@
 - **WhatsApp & Phone:** `+91 93130 25584`
 - **Email:** `wearcloutless@gmail.com`
 - **Website:** `wearcloutless.in`
-- **Instagram:** `@cloutless.in` *(placeholder handle — update in `js/products.js` if different)*
+- **Instagram:** `@wearcloutless.in` (`https://www.instagram.com/wearcloutless.in/`)
 - **Contact Form:** On `contact.html` (prepares direct WhatsApp/support message)
 
 ## 7. Tech Stack
