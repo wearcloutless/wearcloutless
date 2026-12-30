@@ -6,13 +6,15 @@ WhatsApp / Phone: +91 93130 25584
 Email: wearcloutless@gmail.com
 Country Served: India
 Currency: INR (₹)
+Tagline: Less noise. Better garments.
 
 ## Overview
-Cloutless is an independent Indian streetwear label focused on heavyweight cuts, minimal graphics, and everyday wardrobe essentials — tees, oversized silhouettes, hoodies, and caps.
+Cloutless is an independent Indian apparel label built around minimal everyday essentials, paired with select streetstyle silhouettes carrying a restrained, minimal touch — spanning tees, oversized cuts, hoodies, and caps.
 
 ## Ordering & Policies
 - **Catalog Status:** New collection in production (`PRODUCTS = []`). Updates are posted on Instagram (`@wearcloutless.in`) and WhatsApp.
 - **Dispatch:** In-stock orders dispatch in 24–48 hours.
+- **Delivery:** Standard pan-India delivery typically arrives in 4–7 working days (3–5 working days for metro pincodes).
 - **Shipping:** Flat ₹79 on orders under ₹1,199; free shipping on orders ₹1,199 and above.
 - **Payment:** Cash on Delivery (COD) across India, confirmed directly on WhatsApp.
 - **Returns & Exchanges:** All orders are final sale with no returns or exchanges. Size guides are provided per garment.

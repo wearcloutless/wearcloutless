@@ -1,22 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://wearcloutless.in/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/hero-sky-campaign.jpg</image:loc>
+      <image:title>Cloutless Minimal and Streetstyle Floating Sky Campaign</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/editorial-minimal-sky.jpg</image:loc>
+      <image:title>Cloutless Minimal Lavender Oversized Tee</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://wearcloutless.in/images/editorial-streetstyle-sky.jpg</image:loc>
+      <image:title>Cloutless Streetstyle Acid Wash Script Tee</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://wearcloutless.in/shop.html</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://wearcloutless.in/archive.html</loc>
-    <lastmod>2026-12-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://wearcloutless.in/about.html</loc>
@@ -31,9 +38,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://wearcloutless.in/archive.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://wearcloutless.in/llms.txt</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://wearcloutless.in/llms-full.txt</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.4</priority>
   </url>
 </urlset>

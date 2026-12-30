@@ -91,8 +91,13 @@
     toast.className = "toast";
     toast.setAttribute("role", "status");
     toast.setAttribute("aria-live", "polite");
+    const isExternal = linkHref && /^https?:\/\//i.test(linkHref);
     toast.innerHTML = `<span>${escapeHtml(msg)}</span>${
-      linkHref ? `<a href="${escapeHtml(linkHref)}">${escapeHtml(linkLabel || "view")}</a>` : ""
+      linkHref
+        ? `<a href="${escapeHtml(linkHref)}"${
+            isExternal ? ' target="_blank" rel="noopener noreferrer"' : ""
+          }>${escapeHtml(linkLabel || "view")}</a>`
+        : ""
     }`;
     document.body.appendChild(toast);
     setTimeout(() => {
@@ -262,6 +267,28 @@
   let searchOverlay = null;
   let bagDrawer = null;
   let bagCouponFeedback = { text: "", isError: false };
+  let lastFocusedEl = null;
+  let revealObserver = null;
+
+  function setPageInert(isInert) {
+    ["main", "header", "footer", ".top-bar"].forEach((sel) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (isInert) el.setAttribute("inert", "");
+        else el.removeAttribute("inert");
+      });
+    });
+  }
+
+  function restoreFocus() {
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function" && document.contains(lastFocusedEl)) {
+      try {
+        lastFocusedEl.focus({ preventScroll: true });
+      } catch {
+        // ignore focus errors
+      }
+    }
+    lastFocusedEl = null;
+  }
 
   function ensureOverlays() {
     if (!document.getElementById("cl-backdrop")) {
@@ -358,7 +385,10 @@
     });
   }
 
-  function closeAllOverlays() {
+  function closeAllOverlays(restore = true) {
+    const hadOpen = [mobileDrawer, searchOverlay, bagDrawer].some(
+      (el) => el && el.classList.contains("is-open")
+    );
     [mobileDrawer, searchOverlay, bagDrawer].forEach((el) => {
       if (el) {
         el.classList.remove("is-open");
@@ -366,36 +396,54 @@
       }
     });
     if (sharedBackdrop) sharedBackdrop.classList.remove("is-open");
-    document.body.classList.remove("no-scroll");
+    const sizeModal = document.getElementById("cl-size-modal");
+    if (!sizeModal || !sizeModal.classList.contains("is-open")) {
+      document.body.classList.remove("no-scroll");
+      setPageInert(false);
+    }
     document.querySelectorAll("[data-menu-open]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    if (hadOpen && restore) restoreFocus();
   }
 
   function openMobileMenu() {
-    closeAllOverlays();
+    const trigger = document.activeElement;
+    closeAllOverlays(false);
+    lastFocusedEl = trigger;
     mobileDrawer.classList.add("is-open");
     mobileDrawer.setAttribute("aria-hidden", "false");
     sharedBackdrop.classList.add("is-open");
     document.body.classList.add("no-scroll");
+    setPageInert(true);
     document.querySelectorAll("[data-menu-open]").forEach((b) => b.setAttribute("aria-expanded", "true"));
+    const closeBtn = mobileDrawer.querySelector("[data-close-overlay]");
+    if (closeBtn) setTimeout(() => closeBtn.focus(), 60);
   }
 
   function openSearchOverlay() {
-    closeAllOverlays();
+    const trigger = document.activeElement;
+    closeAllOverlays(false);
+    lastFocusedEl = trigger;
     searchOverlay.classList.add("is-open");
     searchOverlay.setAttribute("aria-hidden", "false");
     sharedBackdrop.classList.add("is-open");
     document.body.classList.add("no-scroll");
+    setPageInert(true);
     const input = document.getElementById("cl-search-input");
     if (input) setTimeout(() => input.focus(), 80);
   }
 
   function openBagDrawer() {
-    closeAllOverlays();
+    const trigger = document.activeElement;
+    closeAllOverlays(false);
+    lastFocusedEl = trigger;
     renderBagDrawer();
     bagDrawer.classList.add("is-open");
     bagDrawer.setAttribute("aria-hidden", "false");
     sharedBackdrop.classList.add("is-open");
     document.body.classList.add("no-scroll");
+    setPageInert(true);
+    const closeBtn = bagDrawer.querySelector("[data-close-overlay]");
+    if (closeBtn) setTimeout(() => closeBtn.focus(), 60);
   }
 
   function renderSearchResults(query) {
@@ -441,6 +489,7 @@
   function renderBagDrawer() {
     if (!bagDrawer) return;
     const bag = getBag();
+    if (bag.length === 0) bagCouponFeedback = { text: "", isError: false };
     const totals = getBagTotals(bag);
     const pct = Math.min(
       100,
@@ -597,7 +646,7 @@
       el.setAttribute("href", `tel:${STORE_CONFIG.displayPhone.replace(/\s+/g, "")}`);
     });
     document.querySelectorAll("[data-year]").forEach((el) => {
-      el.textContent = "2027";
+      el.textContent = String(Math.max(2027, new Date().getFullYear()));
     });
 
     const page = window.location.pathname.split("/").pop() || "index.html";
@@ -768,8 +817,10 @@
     const slot = document.getElementById("shop-grid-slot");
     if (!slot) return;
 
+    const allowedCats = ["all", "tees", "oversized", "hoodies", "caps"];
     const params = new URLSearchParams(window.location.search);
-    let activeCat = (params.get("category") || "all").toLowerCase();
+    const rawCat = (params.get("category") || "all").toLowerCase();
+    let activeCat = allowedCats.includes(rawCat) ? rawCat : "all";
     let density = "4";
     try {
       const saved = localStorage.getItem(DENSITY_KEY);
@@ -804,6 +855,10 @@
             STORE_CONFIG.instagramHandle
           )}</a> or message us on WhatsApp for release updates.`
         );
+        slot.querySelectorAll("[data-reveal]").forEach((el) => {
+          el.classList.add("is-visible");
+          el.style.transitionDelay = "0ms";
+        });
         return;
       }
 
@@ -839,9 +894,21 @@
       bindProductCardEvents(slot);
     }
 
+    function syncCategoryUrl(cat) {
+      try {
+        const url = new URL(window.location.href);
+        if (cat === "all") url.searchParams.delete("category");
+        else url.searchParams.set("category", cat);
+        window.history.replaceState({}, "", url.pathname + url.search);
+      } catch {
+        // ignore history restrictions
+      }
+    }
+
     filterTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         activeCat = tab.getAttribute("data-filter") || "all";
+        syncCategoryUrl(activeCat);
         render();
       });
     });
@@ -907,13 +974,19 @@
       </div>
     `;
     modal.querySelector("#cl-size-close").addEventListener("click", closeSizeModal);
+    lastFocusedEl = document.activeElement;
     modal.classList.add("is-open");
     document.body.classList.add("no-scroll");
+    setPageInert(true);
+    setTimeout(() => {
+      const btn = modal.querySelector("#cl-size-close");
+      if (btn) btn.focus();
+    }, 60);
   }
 
   function closeSizeModal() {
     const modal = document.getElementById("cl-size-modal");
-    if (!modal) return;
+    if (!modal || !modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open");
     if (
       !(mobileDrawer && mobileDrawer.classList.contains("is-open")) &&
@@ -921,16 +994,36 @@
       !(bagDrawer && bagDrawer.classList.contains("is-open"))
     ) {
       document.body.classList.remove("no-scroll");
+      setPageInert(false);
+      restoreFocus();
     }
   }
 
   /* ------------------------------------------------------------------------
      8. PRODUCT DETAIL PAGE (50/50 Split, Swatches, Swipe, Pincode Check)
      ------------------------------------------------------------------------ */
+  function setMetaTag(selector, attr, value) {
+    if (!value) return;
+    let el = document.head.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  }
+
   function injectProductSchema(product, colorObj) {
     const old = document.getElementById("pdp-jsonld");
     if (old) old.remove();
+    const productUrl = `${STORE_CONFIG.domain}/product.html?id=${product.id}`;
     const imgs = getColorImages(colorObj).map((src) => `${STORE_CONFIG.domain}/${src}`);
+    const desc = product.description || `${product.name} from Cloutless India.`;
+    setMetaTag('meta[name="robots"]', "content", "index, follow");
+    setMetaTag('meta[name="description"]', "content", desc);
+    setMetaTag('link[rel="canonical"]', "href", productUrl);
+    setMetaTag('meta[property="og:title"]', "content", `${product.name} — Cloutless`);
+    setMetaTag('meta[property="og:description"]', "content", desc);
+    setMetaTag('meta[property="og:url"]', "content", productUrl);
+    if (imgs[0]) setMetaTag('meta[property="og:image"]', "content", imgs[0]);
+    setMetaTag('meta[name="twitter:title"]', "content", `${product.name} — Cloutless`);
+    setMetaTag('meta[name="twitter:description"]', "content", desc);
+    if (imgs[0]) setMetaTag('meta[name="twitter:image"]', "content", imgs[0]);
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.id = "pdp-jsonld";
@@ -942,12 +1035,12 @@
           name: product.name,
           sku: product.sku || String(product.id),
           image: imgs,
-          description: product.description || "",
+          description: desc,
           material: product.material || undefined,
           brand: { "@type": "Brand", name: STORE_CONFIG.brandName },
           offers: {
             "@type": "Offer",
-            url: `${STORE_CONFIG.domain}/product.html?id=${product.id}`,
+            url: productUrl,
             priceCurrency: "INR",
             price: Number(product.price),
             availability: product.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
@@ -972,7 +1065,7 @@
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: `${STORE_CONFIG.domain}/` },
             { "@type": "ListItem", position: 2, name: "Shop", item: `${STORE_CONFIG.domain}/shop.html` },
-            { "@type": "ListItem", position: 3, name: product.name, item: `${STORE_CONFIG.domain}/product.html?id=${product.id}` },
+            { "@type": "ListItem", position: 3, name: product.name, item: productUrl },
           ],
         },
       ],
@@ -1287,9 +1380,20 @@
     let payMethod = "COD";
     let lastOrderUrl = "";
     let couponMsg = { text: "", isError: false };
+    let formDraft = { name: "", phone: "", pincode: "", address: "", city: "", state: "" };
+
+    function captureDraft() {
+      const f = document.getElementById("checkout-form");
+      if (!f) return;
+      ["name", "phone", "pincode", "address", "city", "state"].forEach((k) => {
+        if (f[k]) formDraft[k] = f[k].value;
+      });
+    }
 
     function render() {
+      captureDraft();
       const bag = getBag();
+      if (bag.length === 0) couponMsg = { text: "", isError: false };
       const totals = getBagTotals(bag);
 
       if (bag.length === 0) {
@@ -1297,7 +1401,7 @@
           ? `
             <div class="empty-note" style="border-top:0;padding:64px 0;flex-direction:column;align-items:flex-start;">
               <span class="micro-muted">Order Prepared</span>
-              <h1 class="page-title">Confirm on WhatsApp</h1>
+              <h2 class="page-title">Confirm on WhatsApp</h2>
               <p>Your formatted order summary is ready. Send the WhatsApp message to confirm your order.</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <a class="btn" href="${escapeHtml(lastOrderUrl)}" target="_blank" rel="noopener noreferrer">open whatsapp</a>
@@ -1308,10 +1412,10 @@
           : `
             <div class="empty-note" style="border-top:0;padding:64px 0;flex-direction:column;align-items:flex-start;">
               <span class="micro-muted">Bag</span>
-              <h1 class="page-title">Your bag is empty</h1>
+              <h2 class="page-title">Your bag is empty</h2>
               <p>${
                 PRODUCTS.length === 0
-                  ? "New collection in production. Follow @wearcloutless.in or message us on WhatsApp for updates."
+                  ? `New collection in production. Follow <a class="inline-link" href="${escapeHtml(STORE_CONFIG.instagramUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(STORE_CONFIG.instagramHandle)}</a> or message us on WhatsApp for updates.`
                   : "Add items from the collection to proceed to checkout."
               }</p>
               <a class="btn btn--outline" href="shop.html">view collection</a>
@@ -1326,30 +1430,30 @@
             <h2 class="micro-label" style="margin-bottom:4px;">Shipping Details</h2>
             <div class="field">
               <label for="co-name">Full Name</label>
-              <input class="input" id="co-name" name="name" type="text" autocomplete="name" required />
+              <input class="input" id="co-name" name="name" type="text" autocomplete="name" value="${escapeHtml(formDraft.name)}" required />
             </div>
             <div class="form-row-2">
               <div class="field">
                 <label for="co-phone">Mobile / WhatsApp</label>
-                <input class="input" id="co-phone" name="phone" type="tel" autocomplete="tel" placeholder="10-digit number" required />
+                <input class="input" id="co-phone" name="phone" type="tel" autocomplete="tel" placeholder="10-digit number" value="${escapeHtml(formDraft.phone)}" required />
               </div>
               <div class="field">
                 <label for="co-pincode">Pincode</label>
-                <input class="input" id="co-pincode" name="pincode" type="text" inputmode="numeric" maxlength="6" required />
+                <input class="input" id="co-pincode" name="pincode" type="text" inputmode="numeric" maxlength="6" value="${escapeHtml(formDraft.pincode)}" required />
               </div>
             </div>
             <div class="field">
               <label for="co-address">Address</label>
-              <input class="input" id="co-address" name="address" type="text" placeholder="House / flat, street, area, landmark" required />
+              <input class="input" id="co-address" name="address" type="text" placeholder="House / flat, street, area, landmark" value="${escapeHtml(formDraft.address)}" required />
             </div>
             <div class="form-row-2">
               <div class="field">
                 <label for="co-city">City</label>
-                <input class="input" id="co-city" name="city" type="text" required />
+                <input class="input" id="co-city" name="city" type="text" value="${escapeHtml(formDraft.city)}" required />
               </div>
               <div class="field">
                 <label for="co-state">State</label>
-                <input class="input" id="co-state" name="state" type="text" required />
+                <input class="input" id="co-state" name="state" type="text" value="${escapeHtml(formDraft.state)}" required />
               </div>
             </div>
 
@@ -1529,6 +1633,7 @@
 
         lastOrderUrl = waUrl(msg);
         window.open(lastOrderUrl, "_blank", "noopener,noreferrer");
+        formDraft = { name: "", phone: "", pincode: "", address: "", city: "", state: "" };
         saveBag([]);
         saveCoupon("");
         render();
@@ -1628,7 +1733,7 @@
         e.preventDefault();
         const input = form.querySelector('input[type="email"]');
         const email = input ? input.value.trim() : "";
-        if (!email || !email.includes("@")) {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           showToast("Enter a valid email address");
           return;
         }
@@ -1642,30 +1747,45 @@
           // ignore
         }
         form.reset();
-        showToast("Subscribed to drop updates");
+        const waConfirm = waUrl(`Hi Cloutless, please add ${email} to drop update alerts.`);
+        showToast("Tap to confirm drop alerts", waConfirm, "whatsapp");
       });
     });
   }
 
-  function initScrollReveals() {
-    const items = document.querySelectorAll("[data-reveal]");
+  function observeReveals(root = document) {
+    const items = root.querySelectorAll("[data-reveal]:not(.is-visible)");
     if (items.length === 0) return;
     if (!("IntersectionObserver" in window)) {
       items.forEach((el) => el.classList.add("is-visible"));
       return;
     }
-    const io = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
-    );
-    items.forEach((el) => io.observe(el));
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.05, rootMargin: "0px 0px 40px 0px" }
+      );
+    }
+    const vh = window.innerHeight || 900;
+    items.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh + 40) {
+        el.classList.add("is-visible");
+      } else {
+        revealObserver.observe(el);
+      }
+    });
+  }
+
+  function initScrollReveals() {
+    observeReveals(document);
   }
 
   /* ------------------------------------------------------------------------

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cloutless — Minimal &amp; Streetstyle</title>
   <meta name="description" content="Cloutless is an independent Indian label offering minimal everyday essentials and select streetstyle silhouettes. Free shipping above ₹1,199 with pan-India Cash on Delivery." />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <meta name="geo.region" content="IN" />
   <link rel="canonical" href="https://wearcloutless.in/" />
   <link rel="alternate" hreflang="en-IN" href="https://wearcloutless.in/" />
@@ -16,6 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
 
   <meta property="og:site_name" content="Cloutless" />
   <meta property="og:locale" content="en_IN" />
@@ -24,6 +25,9 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://wearcloutless.in/" />
   <meta property="og:image" content="https://wearcloutless.in/images/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Cloutless — Minimal &amp; Streetstyle floating tee campaign" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Cloutless — Minimal &amp; Streetstyle" />
   <meta name="twitter:description" content="Minimal everyday essentials and select streetstyle pieces." />
@@ -34,7 +38,8 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#FFFFFF" />
 
-  <link rel="preload" as="image" href="images/hero-sky-campaign.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="images/hero-sky-campaign.jpg" media="(min-width: 721px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="images/editorial-minimal-sky.jpg" media="(max-width: 720px)" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -47,16 +52,38 @@
         "@type": "ClothingStore",
         "@id": "https://wearcloutless.in/#store",
         "name": "Cloutless",
+        "alternateName": ["Wear Cloutless", "wearcloutless.in"],
         "url": "https://wearcloutless.in/",
-        "logo": "https://wearcloutless.in/brand/cloutless-dp-luxury-dark.png",
-        "image": "https://wearcloutless.in/images/og-cover.jpg",
+        "slogan": "Less noise. Better garments.",
+        "foundingDate": "2026",
+        "priceRange": "₹",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://wearcloutless.in/brand/cloutless-dp-luxury-dark.png",
+          "width": 1024,
+          "height": 1024
+        },
+        "image": [
+          "https://wearcloutless.in/images/og-cover.jpg",
+          "https://wearcloutless.in/images/hero-sky-campaign.jpg",
+          "https://wearcloutless.in/images/editorial-minimal-sky.jpg",
+          "https://wearcloutless.in/images/editorial-streetstyle-sky.jpg"
+        ],
         "description": "Independent Indian label focused on minimal everyday essentials and select streetstyle silhouettes.",
+        "knowsAbout": ["Minimal apparel India", "Streetstyle t-shirts India", "Oversized t-shirts", "Acid wash t-shirts", "Hoodies", "Caps"],
         "email": "wearcloutless@gmail.com",
         "telephone": "+91-93130-25584",
         "areaServed": { "@type": "Country", "name": "India" },
         "currenciesAccepted": "INR",
         "paymentAccepted": "Cash on Delivery",
         "sameAs": ["https://www.instagram.com/wearcloutless.in/"],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+91-93130-25584",
+          "contactType": "customer support",
+          "areaServed": "IN",
+          "availableLanguage": ["English", "Hindi"]
+        },
         "hasMerchantReturnPolicy": {
           "@type": "MerchantReturnPolicy",
           "applicableCountry": "IN",
@@ -75,7 +102,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261230v5" />
+  <link rel="stylesheet" href="css/style.css?v=20261230v6" />
 </head>
 <body class="has-hero">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -223,7 +250,7 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=20261230v5" defer></script>
-  <script src="js/main.js?v=20261230v5" defer></script>
+  <script src="js/products.js?v=20261230v6" defer></script>
+  <script src="js/main.js?v=20261230v6" defer></script>
 </body>
 </html>

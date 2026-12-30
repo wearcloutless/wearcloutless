@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About — Cloutless</title>
   <meta name="description" content="About Cloutless, an independent Indian label focused on minimal everyday essentials, select streetstyle silhouettes, and honest product policies." />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <meta name="geo.region" content="IN" />
   <link rel="canonical" href="https://wearcloutless.in/about.html" />
   <link rel="alternate" hreflang="en-IN" href="https://wearcloutless.in/about.html" />
@@ -15,6 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
 
   <meta property="og:site_name" content="Cloutless" />
   <meta property="og:locale" content="en_IN" />
@@ -23,6 +24,12 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://wearcloutless.in/about.html" />
   <meta property="og:image" content="https://wearcloutless.in/images/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="About — Cloutless" />
+  <meta name="twitter:description" content="Minimal everyday essentials and select streetstyle silhouettes with zero fluff." />
+  <meta name="twitter:image" content="https://wearcloutless.in/images/og-cover.jpg" />
 
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
@@ -36,28 +43,56 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
+    "@graph": [
       {
-        "@type": "Question",
-        "name": "Do you offer returns or exchanges?",
-        "acceptedAnswer": { "@type": "Answer", "text": "All orders are final sale with no returns or exchanges. Check the size guide carefully or message us on WhatsApp before ordering." }
+        "@type": "AboutPage",
+        "name": "About — Cloutless",
+        "url": "https://wearcloutless.in/about.html",
+        "inLanguage": "en-IN",
+        "isPartOf": { "@id": "https://wearcloutless.in/#website" },
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://wearcloutless.in/" },
+            { "@type": "ListItem", "position": 2, "name": "About", "item": "https://wearcloutless.in/about.html" }
+          ]
+        }
       },
       {
-        "@type": "Question",
-        "name": "What are the shipping charges across India?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Flat ₹79 shipping on orders under ₹1,199. Orders of ₹1,199 and above ship free." }
-      },
-      {
-        "@type": "Question",
-        "name": "Which payment methods are supported?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Cash on Delivery (COD) is available across India. Orders confirm directly via WhatsApp." }
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I place an order?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Choose your size and color, add items to your bag, and continue to checkout. Fill in your shipping details and confirm your Cash on Delivery order directly on WhatsApp." }
+          },
+          {
+            "@type": "Question",
+            "name": "How long does dispatch and delivery take?",
+            "acceptedAnswer": { "@type": "Answer", "text": "In-stock orders dispatch within 24–48 hours. Standard pan-India delivery typically arrives in 4–7 working days depending on pincode." }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the shipping charges?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Flat ₹79 shipping across India on orders under ₹1,199. Orders of ₹1,199 and above ship free." }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you offer returns or exchanges?",
+            "acceptedAnswer": { "@type": "Answer", "text": "All orders are final sale with no returns or exchanges. Please review the size guide carefully or message us on WhatsApp before ordering if you are between sizes." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which payment methods are accepted?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Cash on Delivery (COD) is available on all orders across India. Online payment options will be added directly at checkout when enabled." }
+          }
+        ]
       }
     ]
   }
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261230v5" />
+  <link rel="stylesheet" href="css/style.css?v=20261230v6" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -172,7 +207,7 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=20261230v5" defer></script>
-  <script src="js/main.js?v=20261230v5" defer></script>
+  <script src="js/products.js?v=20261230v6" defer></script>
+  <script src="js/main.js?v=20261230v6" defer></script>
 </body>
 </html>

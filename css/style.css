@@ -68,7 +68,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -922,7 +922,6 @@ main {
   object-position: center 46%;
   transform: scale(1.03);
   animation: heroSettle 2s var(--ease) forwards;
-  will-change: transform;
 }
 
 @media (max-width: 720px) {
@@ -1330,7 +1329,6 @@ main {
   object-fit: cover;
   object-position: center 46%;
   transition: transform 900ms var(--ease);
-  will-change: transform;
 }
 
 .editorial-panel:hover img {
@@ -1382,10 +1380,9 @@ main {
 /* Smooth luxury scroll reveals */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 720ms var(--ease), transform 720ms var(--ease);
+  transform: translateY(16px);
+  transition: opacity 640ms var(--ease), transform 640ms var(--ease);
   transition-delay: var(--delay, 0ms);
-  will-change: opacity, transform;
 }
 
 [data-reveal].is-visible {

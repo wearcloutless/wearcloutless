@@ -1,10 +1,10 @@
 # Cloutless (wearcloutless.in)
 
-> Independent Indian streetwear label built around heavyweight cuts, minimal graphics, and everyday essentials. Free shipping above ₹1,199 with pan-India Cash on Delivery (COD).
+> Independent Indian clothing label focused on minimal everyday essentials and select streetstyle silhouettes with a restrained, quiet touch. Free shipping above ₹1,199 with pan-India Cash on Delivery (COD).
 
 ## Pages
-- [Home](https://wearcloutless.in/): Brand overview and latest drop showcase.
-- [Shop](https://wearcloutless.in/shop.html): Full collection grid with category filters and grid density toggle.
+- [Home](https://wearcloutless.in/): Brand overview and Minimal & Streetstyle sky campaign.
+- [Shop](https://wearcloutless.in/shop.html): Full collection grid with category filters (Tees, Oversized, Hoodies, Caps) and grid density toggle.
 - [Archive](https://wearcloutless.in/archive.html): Past seasonal releases.
 - [About](https://wearcloutless.in/about.html): Brand story, dispatch details, FAQ, and store policy.
 - [Contact](https://wearcloutless.in/contact.html): Direct WhatsApp/Phone (+91 93130 25584) and Email (wearcloutless@gmail.com).
