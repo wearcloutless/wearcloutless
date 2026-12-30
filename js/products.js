@@ -1,16 +1,14 @@
 /* ==========================================================================
-   CLOUTLESS — STORE CONFIG, COUPONS & LIVE DROP 001 PRODUCT CATALOGUE
+   CLOUTLESS — STORE CONFIG, COUPONS & LIVE DROP-001 PRODUCT CATALOGUE
    --------------------------------------------------------------------------
-   HOW TO RE-OPEN ORDERS LATER:
-   1. Set `ordersPaused: false` below.
-   2. On each product you want to sell, set `inStock: true` and remove
-      available sizes from `outOfStockSizes: []` (any size left inside
-      `outOfStockSizes` automatically gets a red cross on the website!).
+   All 9 DROP-001 pieces mapped 1:1 from Qikink blank specifications.
+   Orders are LIVE via Cash on Delivery (COD) through WhatsApp checkout.
+   UPI stays temporarily disabled (`upiEnabled: false`) until turned back on.
    ========================================================================== */
 
 const STORE_CONFIG = {
   brandName: "Cloutless",
-  tagline: "Anti-hype Indian streetwear — DROP 001 live now.",
+  tagline: "Anti-hype Indian streetwear — DROP-001 live now.",
   domain: "https://wearcloutless.in",
   displayDomain: "wearcloutless.in",
 
@@ -21,19 +19,19 @@ const STORE_CONFIG = {
   instagramHandle: "@cloutless.in",
   instagramUrl: "https://instagram.com/cloutless.in",
   studioDispatch:
-    "Independent Startup — Packed & dispatched directly by our founding team (no big warehouse). Order updates sent on WhatsApp.",
+    "Independent Startup — Packed & dispatched directly through our fulfillment partner with updates sent on WhatsApp.",
 
-  // ORDERS PAUSED SWITCH — flip to `false` when ready to accept orders!
-  ordersPaused: true,
+  // ORDERS PAUSED SWITCH — `false` = DROP-001 is LIVE and accepting orders!
+  ordersPaused: false,
   pauseTitle: "Orders Paused — Temporarily Out of Stock",
   pauseMessage:
-    "DROP 001 is live to browse, but all items are currently Out of Stock while we pause orders for a few days. Tap WhatsApp to get pinged first when stock reopens.",
+    "Orders are temporarily paused. Tap WhatsApp to get notified as soon as stock reopens.",
 
   // UPI status: set to true when UPI payments go live
   upiEnabled: false,
   upiStatusTitle: "UPI Temporarily Down",
   upiStatusMessage:
-    "UPI payments are down right now and will start soon. Cash on Delivery (COD) will be used once orders reopen.",
+    "UPI payments are down right now and will start soon. Please place your order via Cash on Delivery (COD) on WhatsApp.",
   upiId: "cloutless@upi",
   upiPayeeName: "Cloutless",
   upiQrImage: "images/upi-qr-placeholder.svg",
@@ -45,11 +43,11 @@ const STORE_CONFIG = {
 
   // Top announcement bar text
   announcement:
-    "DROP 001 LIVE — ALL ITEMS TEMPORARILY OUT OF STOCK (ORDERS PAUSED FOR A FEW DAYS) • NO RETURNS OR EXCHANGES",
+    "DROP-001 IS LIVE NOW — 9 PIECES • FREE SHIPPING ₹999+ • COD AVAILABLE • NO RETURNS OR EXCHANGES",
 
-  // Pre-filled WhatsApp message for restock notifications
+  // Pre-filled WhatsApp message for general / sizing / drop inquiries
   vipWhatsAppMessage:
-    "Hi Cloutless! Please notify me on WhatsApp as soon as DROP 001 comes back in stock.",
+    "Hi Cloutless! I have a question about DROP-001 (sizing / order / updates).",
 };
 
 /* --------------------------------------------------------------------------
@@ -57,9 +55,8 @@ const STORE_CONFIG = {
    --------------------------------------------------------------------------
    - Everything behind this popup (products, pages, cart, size charts) stays
      100% untouched. Visitors can close it via the X button, backdrop click,
-     Escape key, or "Continue to Site" button (remembered for the session).
-   - To REMOVE this popup completely later, set `enabled: true` to `false`
-     and push to GitHub.
+     Escape key, or "Close & Browse Website →" button (remembered per session).
+   - To REMOVE this popup completely later, set `enabled: false` and push.
    - Target timestamp uses explicit +05:30 offset (exact India Standard Time)
      and automatically syncs to authoritative HTTP server Date header.
    -------------------------------------------------------------------------- */
@@ -71,27 +68,26 @@ const SITE_LOCK = {
   titleLine1: "Something Bigger",
   titleLine2: "Is Coming.",
   subtitle:
-    "We are recreating DROP 001 from the ground up to bring you something louder and sharper. Browse the current lineup while we prepare the next drop.",
+    "We are recreating DROP 001 from the ground up to bring you something louder and sharper. Browse the live DROP-001 lineup anytime by closing this popup.",
   arriveHighlight: "New Collection Arrives",
   arriveMeta: "01 Jan 2027 • 12:00 AM IST",
   arrivedTitleLine1: "New Collection",
   arrivedTitleLine2: "Arrives.",
   arrivedSubtitle:
-    "The countdown to 01 January 2027 IST is complete. Final checks are underway — follow WhatsApp and Instagram for the live unlock.",
+    "The countdown to 01 January 2027 IST is complete. Close this popup to browse DROP-001 or reach us on WhatsApp.",
   whatsappLabel: "WhatsApp Updates",
   whatsappMessage:
-    "Hi Cloutless! Please notify me on WhatsApp as soon as the rebuilt DROP 001 goes live on 1 January 2027.",
+    "Hi Cloutless! Please notify me on WhatsApp about DROP-001 and the 1 January 2027 launch.",
   instagramLabel: "Follow @cloutless.in",
   dismissLabel: "Close & Browse Website →",
-  footerNote: "wearcloutless.in • No noise. Just Drop 001.",
+  footerNote: "wearcloutless.in • No noise. Just Drop-001.",
 };
 
 /* --------------------------------------------------------------------------
-   COUPON CODES — Currently EMPTY to protect your ₹39–₹48 profit margin!
+   COUPON CODES — Currently EMPTY to protect startup margins.
    To enable a coupon later, uncomment and edit the example below:
    -------------------------------------------------------------------------- */
 const COUPONS = {
-  // EXAMPLE:
   // DROP5: {
   //   code: "DROP5",
   //   type: "percent",
@@ -102,417 +98,736 @@ const COUPONS = {
 };
 
 /* --------------------------------------------------------------------------
-   SIZE CHARTS — Exact Qikink measurements + your uploaded chart images
-   (Values copied verbatim from pro-1.webp ... pro-5.webp)
+   SIZE CHARTS — Exact Qikink measurements + uploaded chart images
    -------------------------------------------------------------------------- */
 const SIZE_CHARTS = {
   "acidwash-uc61": {
-    title: "Acid Washed Oversized Tee Size Chart",
+    title: "Acid Washed Oversized Tee Size Chart (UC61)",
     image: "images/sizecharts/size-acidwash-uc61.jpg",
-    imageAlt: "Acid Washed Oversized Tee size chart in inches (XS to 2XL)",
+    imageAlt: "Acid Washed Oversized Tee UC61 size chart in inches (XS to 2XL)",
     headers: ["Size", "Chest", "Length"],
-    note: "All measurements are in inches. Same price across XS, S, M, L, and XL. No returns or exchanges — check carefully before buying.",
+    note: "All measurements are in inches. Same price across XS, S, M, L, and XL. Return & exchange NOT available — check measurements carefully before ordering.",
     rows: [
-      ["XS", "39", "27"],
-      ["S", "41", "28"],
-      ["M", "43", "29"],
-      ["L", "45", "30"],
-      ["XL", "47", "31"],
-      ["2XL*", "49", "32"],
-    ],
-  },
-  "oversized-uc22": {
-    title: "Oversized Classic T-Shirt Size Chart",
-    image: "images/sizecharts/size-oversized-uc22.jpg",
-    imageAlt: "Oversized Classic T-Shirt size chart in inches (XS to 2XL)",
-    headers: ["Size", "Chest", "Length"],
-    note: "All measurements are in inches. Same price across XS, S, M, L, and XL. No returns or exchanges — check carefully before buying.",
-    rows: [
-      ["XS", "40", "27"],
-      ["S", "42", "28"],
-      ["M", "44", "29"],
-      ["L", "46", "30"],
-      ["XL", "48", "31"],
-      ["2XL*", "50", "32"],
+      ["XS", "42", "27.5"],
+      ["S", "44", "28.5"],
+      ["M", "46", "29.5"],
+      ["L", "48", "30.5"],
+      ["XL", "50", "31.5"],
     ],
   },
   "terry-ut27": {
-    title: "TriLayer Terry Oversized Tee Size Chart",
+    title: "TriLayer Terry Oversized Tee Size Chart (UT27)",
     image: "images/sizecharts/size-terry-ut27.jpg",
-    imageAlt: "TriLayer Terry Oversized Tee size chart in inches (XS to 3XL)",
-    headers: ["Size", "Chest", "Length", "Shoulder"],
-    note: "All measurements are in inches. Same price across XS, S, M, L, and XL. No returns or exchanges — check carefully before buying.",
-    rows: [
-      ["XS", "40", "27", "18"],
-      ["S", "42", "28", "19"],
-      ["M", "44", "29", "20"],
-      ["L", "46", "30", "21"],
-      ["XL", "48", "31", "22"],
-      ["2XL*", "50", "32", "23"],
-      ["3XL*", "52", "33", "24"],
-    ],
-  },
-  "ziphoodie-uh38": {
-    title: "TriLayer Zip Hoodie Size Chart",
-    image: "images/sizecharts/size-ziphoodie-uh38.jpg",
-    imageAlt: "TriLayer Zip Hoodie size chart in inches (S to 3XL)",
+    imageAlt: "TriLayer Terry Oversized Tee UT27 size chart in inches (XS to 2XL)",
     headers: ["Size", "Chest", "Length"],
-    note: "All measurements are in inches. Listed sizing for this hoodie blank starts at S (reference chart S–3XL). No returns or exchanges — check carefully before buying.",
+    note: "All measurements are in inches. Same price across XS, S, M, L, and XL. Return & exchange NOT available — check measurements carefully before ordering.",
     rows: [
-      ["S", "40", "26"],
-      ["M", "42", "27"],
-      ["L", "44", "28"],
-      ["XL", "46", "29"],
-      ["2XL*", "48", "30"],
-      ["3XL*", "50", "31"],
+      ["XS", "40", "27.0"],
+      ["S", "42", "28.0"],
+      ["M", "44", "29.0"],
+      ["L", "46", "30.0"],
+      ["XL", "48", "31.0"],
     ],
   },
   "hoodie-uh32": {
-    title: "TriLayer Comfort Oversized Hoodie Size Chart",
+    title: "TriLayer Oversized Hoodie Size Chart (UH32)",
     image: "images/sizecharts/size-hoodie-uh32.jpg",
-    imageAlt: "TriLayer Comfort Oversized Hoodie size chart in inches (S to 3XL)",
-    headers: ["Size", "Chest", "Length"],
-    note: "All measurements are in inches. Listed sizing for this hoodie blank starts at S (reference chart S–3XL). No returns or exchanges — check carefully before buying.",
+    imageAlt: "TriLayer Comfort Oversized Hoodie UH32 size chart in inches",
+    headers: ["Size", "Chest", "Length", "Shoulder", "Sleeve"],
+    note: "All measurements are in inches. Same price across S, M, L, and XL. Return & exchange NOT available — check measurements carefully before ordering.",
     rows: [
-      ["S", "40", "27"],
-      ["M", "42", "28"],
-      ["L", "44", "29"],
-      ["XL", "46", "30"],
-      ["2XL*", "48", "31"],
-      ["3XL*", "50", "32"],
+      ["S", "44", "26.5", "21.5", "23.0"],
+      ["M", "46", "27.5", "22.5", "23.5"],
+      ["L", "48", "28.5", "23.5", "24.0"],
+      ["XL", "50", "29.5", "24.5", "24.5"],
+    ],
+  },
+  "ziphoodie-uh38": {
+    title: "TriLayer Full-Zip Hoodie Size Chart (UH38)",
+    image: "images/sizecharts/size-ziphoodie-uh38.jpg",
+    imageAlt: "TriLayer Zip Hoodie UH38 size chart in inches",
+    headers: ["Size", "Chest", "Length", "Shoulder", "Sleeve"],
+    note: "All measurements are in inches. Same price across S, M, L, and XL. Return & exchange NOT available — check measurements carefully before ordering.",
+    rows: [
+      ["S", "42", "26.0", "21.0", "23.5"],
+      ["M", "44", "27.0", "22.0", "24.0"],
+      ["L", "46", "28.0", "23.0", "24.5"],
+      ["XL", "48", "29.0", "24.0", "25.0"],
     ],
   },
 };
 
 /* --------------------------------------------------------------------------
-   CLOUTLESS // DROP 001 — LIVE PRODUCT CATALOGUE (6 PIECES)
-   Currently all marked `inStock: false` (orders paused for a few days).
-   To turn any product/size back ON later: set `inStock: true` and remove
-   the available sizes from `outOfStockSizes`.
+   DROP-001 LIVE PRODUCT CATALOGUE (9 Real Pieces Mapped from Qikink)
+   --------------------------------------------------------------------------
+   Pricing uses clean strikethrough MRP comparison (e.g. ₹1,000 → ₹799).
+   All products clearly specify NO RETURN & NO EXCHANGE policy.
    -------------------------------------------------------------------------- */
 const PRODUCTS = [
   {
     id: 1,
-    sku: "UC61",
-    tags: ["DROP_001"],
-    name: "CLOUTLESS Overpass // 001 Acid Wash Oversized Tee",
+    sku: "AW-UC61",
+    name: "CLOUTLESS AW // 001 — Acid Wash Overpass Tee",
     category: "oversized-tees",
     categoryLabel: "Acid Wash Oversized Tee",
+    badge: "Bestseller",
     price: 799,
-    compareAtPrice: 1299,
-    badge: "Out of Stock",
-    color: "Washed Black / Charcoal",
-    fit: "Unisex Oversized Drop-Shoulder Fit",
-    printMethod: "DTG Print",
-    material: "240 GSM, 100% Super-Combed Acid-Washed Cotton",
+    compareAtPrice: 1000,
+    color: "Acid Black",
+    fit: "Oversized Drop-Shoulder Fit",
+    printMethod: "DTF Print",
+    material: "240 GSM • 100% Super Combed Cotton (Acid Washed, Bio-Washed & Pre-Shrunk)",
     sizes: ["XS", "S", "M", "L", "XL"],
-    outOfStockSizes: ["XS", "S", "M", "L", "XL"],
-    sizePriceNote: "Same price for all sizes (XS–XL)",
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Same price for all sizes (XS–XL) • 4 Colors",
     sizeChartKey: "acidwash-uc61",
     featured: true,
-    inStock: false,
-    image: "images/drop001/overpass-back.jpg",
+    tags: ["DROP-001", "ACID WASH", "UC61"],
+    colors: [
+      {
+        name: "Acid Black",
+        hex: "#262629",
+        image: "images/drop001/AW-B1.jpg",
+        gallery: [
+          { src: "images/drop001/AW-B1.jpg", label: "Back", alt: "CLOUTLESS AW // 001 Acid Black oversized tee back Overpass graphic" },
+          { src: "images/drop001/AW-F1.jpg", label: "Front", alt: "CLOUTLESS AW // 001 Acid Black oversized tee front emblem" },
+        ],
+      },
+      {
+        name: "Acid Navy",
+        hex: "#213347",
+        image: "images/drop001/AW-B2.jpg",
+        gallery: [
+          { src: "images/drop001/AW-B2.jpg", label: "Back", alt: "CLOUTLESS AW // 001 Acid Navy oversized tee back Overpass graphic" },
+          { src: "images/drop001/AW-F2.jpg", label: "Front", alt: "CLOUTLESS AW // 001 Acid Navy oversized tee front emblem" },
+        ],
+      },
+      {
+        name: "Acid Olive",
+        hex: "#4A4B3D",
+        image: "images/drop001/AW-B3.jpg",
+        gallery: [
+          { src: "images/drop001/AW-B3.jpg", label: "Back", alt: "CLOUTLESS AW // 001 Acid Olive oversized tee back Overpass graphic" },
+          { src: "images/drop001/AW-F3.jpg", label: "Front", alt: "CLOUTLESS AW // 001 Acid Olive oversized tee front emblem" },
+        ],
+      },
+      {
+        name: "Acid Forest",
+        hex: "#284031",
+        image: "images/drop001/AW-B4.jpg",
+        gallery: [
+          { src: "images/drop001/AW-B4.jpg", label: "Back", alt: "CLOUTLESS AW // 001 Acid Forest oversized tee back Overpass graphic" },
+          { src: "images/drop001/AW-F4.jpg", label: "Front", alt: "CLOUTLESS AW // 001 Acid Forest oversized tee front emblem" },
+        ],
+      },
+    ],
+    image: "images/drop001/AW-B1.jpg",
+    alt: "CLOUTLESS AW // 001 Acid Wash Overpass Oversized Tee (back view)",
     gallery: [
-      {
-        src: "images/drop001/overpass-back.jpg",
-        label: "Back",
-        alt: "CLOUTLESS Overpass // 001 Acid Wash Oversized Tee back view with brutalist overpass DTG print",
-      },
-      {
-        src: "images/drop001/overpass-front.jpg",
-        label: "Front",
-        alt: "CLOUTLESS Overpass // 001 Acid Wash Oversized Tee front view with minimal slashed zero chest mark",
-      },
+      { src: "images/drop001/AW-B1.jpg", label: "Back", alt: "CLOUTLESS AW // 001 Acid Black oversized tee back Overpass graphic" },
+      { src: "images/drop001/AW-F1.jpg", label: "Front", alt: "CLOUTLESS AW // 001 Acid Black oversized tee front emblem" },
     ],
-    alt: "CLOUTLESS Overpass // 001 Acid Wash Oversized Tee back view",
     shortDescription:
-      "Built for late-night runs and concrete streets. Vintage charcoal acid-wash finish paired with our brutalist overpass backprint and minimal front Ø mark.",
+      "240 GSM acid-washed oversized tee (UC61) featuring the front Ø chest emblem and full Overpass viaduct back print. Return & exchange NOT available.",
     description:
-      "Built for late-night runs and concrete streets. The Overpass // 001 Tee features a vintage charcoal acid-wash finish paired with our signature brutalist overpass artwork and crimson grid accents across the back, printed using high-detail DTG printing.",
+      "Built on the Qikink UC61 Unisex Acid Wash Oversized Tee blank — 240 GSM 100% Super Combed Cotton that is bio-washed and pre-shrunk for a soft brushed feel with an authentic vintage acid-wash finish. Finished with a durable Lycra ribbed crew neck, drop-shoulder streetwear cut, crisp front Ø chest emblem, and high-detail Overpass concrete back DTF print. Important: Return and exchange are NOT available on this product — please verify your size from the chart before ordering.",
     details: [
-      "Tags: DROP_001",
-      "Fabric: 240 GSM, 100% Super-Combed Acid-Washed Cotton",
-      "Fit: Unisex Oversized Drop-Shoulder Fit",
-      "Printing: DTG Print (Front minimal Ø mark + Back overpass artwork)",
+      "Blank: Qikink UC61 — Unisex Acid Wash Oversized Tee",
+      "Fabric: 240 GSM, 100% Super Combed Cotton",
+      "Finish: Bio-washed, pre-shrunk, vintage acid-wash pattern (unique per piece)",
+      "Neckline: Lycra ribbed crew neck for shape retention",
+      "Print: Front Ø emblem + full back Overpass graphic (DTF Print)",
+      "Available colors: Acid Black, Acid Navy, Acid Olive, Acid Forest",
       "Sizes: XS, S, M, L, XL — same price for all sizes",
-      "Note: Slight natural tonal variation on each unit due to authentic acid washing",
+      "Policy: Return and exchange are NOT available (Final Sale)",
     ],
-    care: "Machine wash cold inside-out with mild detergent. Do not bleach. Do not iron directly on print. Line dry in shade.",
-    rating: 0,
-    reviewCount: 0,
+    care:
+      "Wash inside-out in cold water with mild detergent and similar dark colours. Do not bleach, do not dry clean, and never iron directly on the DTF print. Line dry in shade. Note: Return & exchange not available.",
   },
   {
     id: 2,
-    sku: "UC22",
-    tags: ["DROP_001"],
-    name: "CLOUTLESS Static Slash Oversized Tee — Jet Black",
+    sku: "AW2-UC61",
+    name: "CLOUTLESS AW2 // 001 — Acid Wash Gothic Eagle Tee",
     category: "oversized-tees",
-    categoryLabel: "Oversized Tee",
-    price: 489,
-    compareAtPrice: 799,
-    badge: "Out of Stock",
-    color: "Matte Jet Black",
-    fit: "Unisex Boxy Oversized Drop-Shoulder Fit",
-    printMethod: "DTG Print",
-    material: "240 GSM, 100% Super-Combed Bio-Washed Cotton (Pre-Shrunk)",
+    categoryLabel: "Acid Wash Oversized Tee",
+    badge: "Limited",
+    price: 899,
+    compareAtPrice: 1149,
+    color: "Acid Black",
+    fit: "Oversized Drop-Shoulder Fit",
+    printMethod: "DTF Print",
+    material: "240 GSM • 100% Super Combed Cotton (Acid Washed, Bio-Washed & Pre-Shrunk)",
     sizes: ["XS", "S", "M", "L", "XL"],
-    outOfStockSizes: ["XS", "S", "M", "L", "XL"],
-    sizePriceNote: "Same price for all sizes (XS–XL)",
-    sizeChartKey: "oversized-uc22",
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Same price for all sizes (XS–XL) • 2 Colors",
+    sizeChartKey: "acidwash-uc61",
     featured: true,
-    inStock: false,
-    image: "images/drop001/tstatic-front.jpg",
+    tags: ["DROP-001", "ACID WASH", "UC61"],
+    colors: [
+      {
+        name: "Acid Black",
+        hex: "#262629",
+        image: "images/drop001/AW2-B1.jpg",
+        gallery: [
+          { src: "images/drop001/AW2-B1.jpg", label: "Back", alt: "CLOUTLESS AW2 // 001 Acid Black tee back gothic eagle graphic" },
+          { src: "images/drop001/AW2-F1.jpg", label: "Front", alt: "CLOUTLESS AW2 // 001 Acid Black tee front gothic wordmark" },
+        ],
+      },
+      {
+        name: "Acid Navy",
+        hex: "#213347",
+        image: "images/drop001/AW2-B2.jpg",
+        gallery: [
+          { src: "images/drop001/AW2-B2.jpg", label: "Back", alt: "CLOUTLESS AW2 // 001 Acid Navy tee back gothic eagle graphic" },
+          { src: "images/drop001/AW2-F2.jpg", label: "Front", alt: "CLOUTLESS AW2 // 001 Acid Navy tee front gothic wordmark" },
+        ],
+      },
+    ],
+    image: "images/drop001/AW2-B1.jpg",
+    alt: "CLOUTLESS AW2 // 001 Acid Wash Gothic Eagle Oversized Tee (back view)",
     gallery: [
-      {
-        src: "images/drop001/tstatic-front.jpg",
-        label: "Front",
-        alt: "CLOUTLESS Static Slash Oversized Tee in matte jet black front view with red-slashed CLOUTLESS DTG print",
-      },
-      {
-        src: "images/drop001/tstatic-back.jpg",
-        label: "Back",
-        alt: "CLOUTLESS Static Slash Oversized Tee in matte jet black clean plain back view",
-      },
+      { src: "images/drop001/AW2-B1.jpg", label: "Back", alt: "CLOUTLESS AW2 // 001 Acid Black tee back gothic eagle graphic" },
+      { src: "images/drop001/AW2-F1.jpg", label: "Front", alt: "CLOUTLESS AW2 // 001 Acid Black tee front gothic wordmark" },
     ],
-    alt: "CLOUTLESS Static Slash Oversized Tee — Jet Black front view",
     shortDescription:
-      "Zero noise, pure statement. Matte jet-black oversized tee featuring distressed bone-white CLOUTLESS typography sliced by sharp crimson streaks across the chest.",
+      "Heavyweight 240 GSM acid-wash tee (UC61) with subtle gothic front script and bold oversized back Eagle & GT graphic. Return & exchange NOT available.",
     description:
-      "Zero noise, pure statement. The Static Slash Oversized Tee pairs a heavy matte jet-black base with distressed bone-white CLOUTLESS typography sliced by sharp crimson streaks across the chest, finished with crisp DTG printing.",
+      "Crafted on the Qikink UC61 Unisex Acid Wash Oversized Tee blank — 240 GSM 100% Super Combed Cotton with bio-wash, pre-shrunk treatment, and a Lycra ribbed collar. Features a sleek gothic Cloutless wordmark across the chest and a massive 14\" × 16.5\" monochrome gothic Eagle + street car back graphic pressed via high-resolution DTF. Each acid-wash garment has a slightly unique marble fade. Important: Return and exchange are NOT available — check your size carefully before ordering.",
     details: [
-      "Tags: DROP_001",
-      "Fabric: 240 GSM, 100% Super-Combed Bio-Washed Cotton (Pre-Shrunk)",
-      "Fit: Unisex Boxy Oversized Drop-Shoulder Fit",
-      "Printing: DTG Print (Center chest CLOUTLESS · Zero Noise · Drop 001)",
+      "Blank: Qikink UC61 — Unisex Acid Wash Oversized Tee",
+      "Fabric: 240 GSM, 100% Super Combed Cotton",
+      "Finish: Bio-washed, pre-shrunk, acid-washed marble fade",
+      "Neckline: Lycra ribbed crew neck",
+      "Print: Front gothic script + oversized 14\" × 16.5\" back graphic (DTF Print)",
+      "Available colors: Acid Black, Acid Navy",
       "Sizes: XS, S, M, L, XL — same price for all sizes",
+      "Policy: Return and exchange are NOT available (Final Sale)",
     ],
-    care: "Machine wash cold inside-out with similar dark colours. Do not bleach or tumble dry. Iron inside-out on low heat.",
-    rating: 0,
-    reviewCount: 0,
+    care:
+      "Turn inside-out before machine washing cold on a gentle cycle. Do not bleach, wring, or tumble dry. Iron inside-out only — keep heat away from DTF print. Return & exchange not available.",
   },
   {
     id: 3,
-    sku: "UT27",
-    tags: ["DROP_001"],
-    name: "CLOUTLESS Null Sign // 01 Heavyweight Oversized Tee — Ecru",
+    sku: "CENTRO-UT27",
+    name: "CLOUTLESS CENTRO // 001 — Terry Oversized Tee",
     category: "oversized-tees",
-    categoryLabel: "Oversized Tee",
-    price: 549,
-    compareAtPrice: 899,
-    badge: "Out of Stock",
+    categoryLabel: "Terry Oversized Tee",
+    badge: "Bestseller",
+    price: 579,
+    compareAtPrice: 749,
     color: "Ecru / Off-White",
-    fit: "Unisex Boxy Oversized Fit",
-    printMethod: "DTG Print",
-    material: "260 GSM TriLayer Sandwich French Terry (90% Cotton / 10% Polyester)",
+    fit: "Heavyweight Boxy Oversized Fit",
+    printMethod: "DTF Print",
+    material: "260 GSM • TriLayer Terry Sandwich (90% Cotton, 10% Polyester)",
     sizes: ["XS", "S", "M", "L", "XL"],
-    outOfStockSizes: ["XS", "S", "M", "L", "XL"],
-    sizePriceNote: "Same price for all sizes (XS–XL)",
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Same price for all sizes (XS–XL) • 6 Colors",
     sizeChartKey: "terry-ut27",
     featured: true,
-    inStock: false,
-    image: "images/drop001/null-front.jpg",
+    tags: ["DROP-001", "TERRY 260 GSM", "UT27"],
+    colors: [
+      {
+        name: "Ecru / Off-White",
+        hex: "#EFEADE",
+        image: "images/drop001/CENTRO-F5.jpg",
+        gallery: [
+          { src: "images/drop001/CENTRO-F5.jpg", label: "Front", alt: "CLOUTLESS CENTRO // 001 Ecru oversized tee front" },
+          { src: "images/drop001/CENTRO-B5.jpg", label: "Back", alt: "CLOUTLESS CENTRO // 001 Ecru oversized tee back" },
+        ],
+      },
+      {
+        name: "Jet Black",
+        hex: "#1B1B1D",
+        image: "images/drop001/CENTRO-F1.jpg",
+        gallery: [
+          { src: "images/drop001/CENTRO-F1.jpg", label: "Front", alt: "CLOUTLESS CENTRO // 001 Jet Black oversized tee front" },
+          { src: "images/drop001/CENTRO-B1.jpg", label: "Back", alt: "CLOUTLESS CENTRO // 001 Jet Black oversized tee back" },
+        ],
+      },
+      {
+        name: "Navy Blue",
+        hex: "#1B283C",
+        image: "images/drop001/CENTRO-F2.jpg",
+        gallery: [
+          { src: "images/drop001/CENTRO-F2.jpg", label: "Front", alt: "CLOUTLESS CENTRO // 001 Navy Blue oversized tee front" },
+          { src: "images/drop001/CENTRO-B2.jpg", label: "Back", alt: "CLOUTLESS CENTRO // 001 Navy Blue oversized tee back" },
+        ],
+      },
+      {
+        name: "Lavender",
+        hex: "#C8BEE0",
+        image: "images/drop001/CENTRO-F3.jpg",
+        gallery: [
+          { src: "images/drop001/CENTRO-F3.jpg", label: "Front", alt: "CLOUTLESS CENTRO // 001 Lavender oversized tee front" },
+          { src: "images/drop001/CENTRO-B3.jpg", label: "Back", alt: "CLOUTLESS CENTRO // 001 Lavender oversized tee back" },
+        ],
+      },
+      {
+        name: "Sage Green",
+        hex: "#8CAF8C",
+        image: "images/drop001/CENTRO-F4.jpg",
+        gallery: [
+          { src: "images/drop001/CENTRO-F4.jpg", label: "Front", alt: "CLOUTLESS CENTRO // 001 Sage Green oversized tee front" },
+          { src: "images/drop001/CENTRO-B4.jpg", label: "Back", alt: "CLOUTLESS CENTRO // 001 Sage Green oversized tee back" },
+        ],
+      },
+      {
+        name: "Bottle Green",
+        hex: "#1E472D",
+        image: "images/drop001/CENTRO-F6.jpg",
+        gallery: [
+          { src: "images/drop001/CENTRO-F6.jpg", label: "Front", alt: "CLOUTLESS CENTRO // 001 Bottle Green oversized tee front" },
+          { src: "images/drop001/CENTRO-B6.jpg", label: "Back", alt: "CLOUTLESS CENTRO // 001 Bottle Green oversized tee back" },
+        ],
+      },
+    ],
+    image: "images/drop001/CENTRO-F5.jpg",
+    alt: "CLOUTLESS CENTRO // 001 TriLayer Terry Oversized Tee in Ecru",
     gallery: [
-      {
-        src: "images/drop001/null-front.jpg",
-        label: "Front",
-        alt: "CLOUTLESS Null Sign // 01 Ecru Oversized Tee front view with matte black slashed zero chest DTG print",
-      },
-      {
-        src: "images/drop001/null-back.jpg",
-        label: "Back",
-        alt: "CLOUTLESS Null Sign // 01 Ecru Oversized Tee clean plain back view",
-      },
+      { src: "images/drop001/CENTRO-F5.jpg", label: "Front", alt: "CLOUTLESS CENTRO // 001 Ecru oversized tee front" },
+      { src: "images/drop001/CENTRO-B5.jpg", label: "Back", alt: "CLOUTLESS CENTRO // 001 Ecru oversized tee back" },
     ],
-    alt: "CLOUTLESS Null Sign // 01 Heavyweight Oversized Tee — Ecru front view",
     shortDescription:
-      "Minimal, structured, and built to hold its drape. Warm ecru off-white French Terry tee with our clean Ø emblem and CLTS // 01 mark.",
+      "Minimalist 260 GSM TriLayer Terry oversized tee (UT27) with a crisp 3\" centered Ø emblem in 6 clean colourways. Return & exchange NOT available.",
     description:
-      "Minimal, structured, and built to hold its drape. The Null Sign // 01 Tee comes in warm ecru off-white TriLayer French Terry finished with our clean matte black Ø emblem and CLTS // 01 DTG chest print.",
+      "Made on the Qikink UT27 TriLayer Terry Oversized Tee — a structured 260 GSM Cotton Terry Sandwich fabric (90% Cotton, 10% Polyester) engineered to hold a boxy oversized drape without feeling stiff. Detailed with a clean 3\" × 3\" centered Ø emblem (DTF Print) and solid blank back for everyday anti-hype styling. Important: Return and exchange are NOT available — please verify your size from the UT27 size chart before purchasing.",
     details: [
-      "Tags: DROP_001",
-      "Fabric: 260 GSM TriLayer Sandwich French Terry (90% Cotton / 10% Polyester)",
-      "Fit: Unisex Boxy Oversized Fit",
-      "Printing: DTG Print (Minimal Ø + CLTS // 01 chest mark)",
+      "Blank: Qikink UT27 — TriLayer Terry Oversized Tee",
+      "Fabric: 260 GSM Cotton Terry Sandwich (90% Cotton / 10% Polyester)",
+      "Fit: Heavyweight boxy oversized drop-shoulder silhouette",
+      "Print: Minimal centered 3\" × 3\" Ø chest emblem (DTF Print)",
+      "Available colors: Ecru, Jet Black, Navy Blue, Lavender, Sage Green, Bottle Green",
       "Sizes: XS, S, M, L, XL — same price for all sizes",
+      "Policy: Return and exchange are NOT available (Final Sale)",
     ],
-    care: "Gentle cold wash inside-out with light colours. Do not bleach. Dry flat or hang in shade.",
-    rating: 0,
-    reviewCount: 0,
+    care:
+      "Machine wash cold inside-out with mild detergent. Wash light and dark colours separately. Do not bleach or iron directly on the chest emblem. Dry flat or line dry in shade. Return & exchange not available.",
   },
   {
     id: 4,
-    sku: "UH38",
-    tags: ["DROP_001"],
-    name: "CLOUTLESS Subway Zero Full-Zip Heavyweight Hoodie — Black",
-    category: "hoodies",
-    categoryLabel: "Zip Hoodie",
-    price: 1049,
-    compareAtPrice: 1699,
-    badge: "Out of Stock",
-    color: "Matte Black",
-    fit: "Unisex Relaxed Boxy Zip-Up Fit",
-    printMethod: "DTG Print",
-    material: "400 GSM TriLayer Brushed Fleece (90% Cotton / 10% Polyester, Pre-Shrunk & Bio-Washed)",
+    sku: "TYPO-UT27",
+    name: "CLOUTLESS TYPOM // 001 — Gothic Wordmark Terry Tee",
+    category: "oversized-tees",
+    categoryLabel: "Terry Oversized Tee",
+    badge: "New",
+    price: 579,
+    compareAtPrice: 749,
+    color: "Jet Black",
+    fit: "Heavyweight Boxy Oversized Fit",
+    printMethod: "DTF Print",
+    material: "260 GSM • TriLayer Terry Sandwich (90% Cotton, 10% Polyester)",
     sizes: ["XS", "S", "M", "L", "XL"],
-    outOfStockSizes: ["XS", "S", "M", "L", "XL"],
-    sizePriceNote: "Same price for all sizes (XS–XL)",
-    sizeChartKey: "ziphoodie-uh38",
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Same price for all sizes (XS–XL) • 3 Colors",
+    sizeChartKey: "terry-ut27",
     featured: true,
-    inStock: false,
-    image: "images/drop001/zipper-front.jpg",
+    tags: ["DROP-001", "TERRY 260 GSM", "UT27"],
+    colors: [
+      {
+        name: "Jet Black",
+        hex: "#1B1B1D",
+        image: "images/drop001/TYPO-F1.jpg",
+        gallery: [
+          { src: "images/drop001/TYPO-F1.jpg", label: "Front", alt: "CLOUTLESS TYPOM // 001 Jet Black gothic wordmark tee front" },
+          { src: "images/drop001/TYPO-B1.jpg", label: "Back", alt: "CLOUTLESS TYPOM // 001 Jet Black gothic wordmark tee back" },
+        ],
+      },
+      {
+        name: "Navy Blue",
+        hex: "#1B283C",
+        image: "images/drop001/TYPO-F2.jpg",
+        gallery: [
+          { src: "images/drop001/TYPO-F2.jpg", label: "Front", alt: "CLOUTLESS TYPOM // 001 Navy Blue gothic wordmark tee front" },
+          { src: "images/drop001/TYPO-B2.jpg", label: "Back", alt: "CLOUTLESS TYPOM // 001 Navy Blue gothic wordmark tee back" },
+        ],
+      },
+      {
+        name: "Bottle Green",
+        hex: "#1E472D",
+        image: "images/drop001/TYPO-F3.jpg",
+        gallery: [
+          { src: "images/drop001/TYPO-F3.jpg", label: "Front", alt: "CLOUTLESS TYPOM // 001 Bottle Green gothic wordmark tee front" },
+          { src: "images/drop001/TYPO-B3.jpg", label: "Back", alt: "CLOUTLESS TYPOM // 001 Bottle Green gothic wordmark tee back" },
+        ],
+      },
+    ],
+    image: "images/drop001/TYPO-F1.jpg",
+    alt: "CLOUTLESS TYPOM // 001 Gothic Wordmark Oversized Tee in Jet Black",
     gallery: [
-      {
-        src: "images/drop001/zipper-front.jpg",
-        label: "Front",
-        alt: "CLOUTLESS Subway Zero Full-Zip Heavyweight Black Hoodie front view with metal zipper and left-chest DTG mark",
-      },
-      {
-        src: "images/drop001/zipper-back.jpg",
-        label: "Back",
-        alt: "CLOUTLESS Subway Zero Full-Zip Heavyweight Black Hoodie clean plain back view",
-      },
+      { src: "images/drop001/TYPO-F1.jpg", label: "Front", alt: "CLOUTLESS TYPOM // 001 Jet Black gothic wordmark tee front" },
+      { src: "images/drop001/TYPO-B1.jpg", label: "Back", alt: "CLOUTLESS TYPOM // 001 Jet Black gothic wordmark tee back" },
     ],
-    alt: "CLOUTLESS Subway Zero Full-Zip Heavyweight Hoodie — Black front view",
     shortDescription:
-      "Heavy winter layering with zero clutter. Cut from 400 GSM brushed fleece with a smooth metal zipper, structured hood, and minimal left-chest Ø + CLTS // 01 mark.",
+      "260 GSM TriLayer Terry oversized tee (UT27) stamped with a bold 11\" gothic Cloutless chest wordmark. Return & exchange NOT available.",
     description:
-      "Heavy winter layering with zero clutter. The Subway Zero Zip Hoodie is cut from thick 400 GSM brushed fleece with a smooth metal zipper, ribbed hem and cuffs, structured hood, and crisp DTG left-chest Ø emblem with crimson bar and CLTS // 01.",
+      "Cut from the Qikink UT27 TriLayer Terry Oversized Tee blank — heavyweight 260 GSM Cotton Terry Sandwich fabric (90% Cotton, 10% Polyester) built to hold a clean boxy shoulder line all day. Anchored by an 11\" × 3.67\" chrome-white gothic Cloutless chest print (DTF Print) with an understated solid back. Important: Return and exchange are NOT available — please double-check the UT27 size chart before buying.",
     details: [
-      "Tags: DROP_001",
-      "Fabric: 400 GSM TriLayer Brushed Fleece (90% Cotton / 10% Polyester, Pre-Shrunk & Bio-Washed)",
-      "Fit: Unisex Relaxed Boxy Zip-Up Fit with Metal Zipper & Ribbed Hem/Cuffs",
-      "Printing: DTG Print (Left-chest Ø emblem with crimson bar & CLTS // 01)",
-      "Sizes: XS, S, M, L, XL — same price for all sizes (reference size chart starts at S)",
+      "Blank: Qikink UT27 — TriLayer Terry Oversized Tee",
+      "Fabric: 260 GSM Cotton Terry Sandwich (90% Cotton / 10% Polyester)",
+      "Fit: Heavyweight boxy oversized drop-shoulder fit",
+      "Print: Bold 11\" × 3.67\" gothic chest wordmark (DTF Print)",
+      "Available colors: Jet Black, Navy Blue, Bottle Green",
+      "Sizes: XS, S, M, L, XL — same price for all sizes",
+      "Policy: Return and exchange are NOT available (Final Sale)",
     ],
-    care: "Zip up before washing cold inside-out. Do not bleach. Reshape while damp and dry flat in shade.",
-    rating: 0,
-    reviewCount: 0,
+    care:
+      "Wash inside-out in cold water with mild detergent. Do not bleach, scrub, or tumble dry. Iron inside-out avoiding the chest print. Return & exchange not available.",
   },
   {
     id: 5,
-    sku: "UH32",
-    tags: ["DROP_001"],
-    name: "CLOUTLESS Full Static 400 GSM Oversized Hoodie — Black",
-    category: "hoodies",
-    categoryLabel: "Pullover Hoodie",
-    price: 1100,
-    compareAtPrice: 1799,
-    badge: "Out of Stock",
-    color: "Matte Jet Black",
-    fit: "Unisex Oversized Drop-Shoulder Pullover Fit",
-    printMethod: "DTG Print",
-    material: "400 GSM TriLayer Cotton-Poly Sandwich Fleece (Pre-Shrunk & Bio-Washed)",
+    sku: "MULTI-UC21",
+    name: "CLOUTLESS MULTI // 001 — Classic Crew Tee",
+    category: "tees",
+    categoryLabel: "Classic Crew Tee",
+    badge: "Essential",
+    price: 429,
+    compareAtPrice: 549,
+    color: "Jet Black",
+    fit: "Unisex Regular Fit",
+    printMethod: "DTF Print",
+    material: "180 GSM • 100% Super Combed Cotton (Bio-Washed & Pre-Shrunk)",
     sizes: ["XS", "S", "M", "L", "XL"],
-    outOfStockSizes: ["XS", "S", "M", "L", "XL"],
-    sizePriceNote: "Same price for all sizes (XS–XL)",
-    sizeChartKey: "hoodie-uh32",
-    featured: true,
-    inStock: false,
-    image: "images/drop001/static-back.jpg",
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Same price for all sizes (XS–XL) • Regular Fit",
+    sizeChartKey: null,
+    featured: false,
+    tags: ["DROP-001", "CLASSIC TEE", "UC21"],
+    colors: [
+      {
+        name: "Jet Black",
+        hex: "#1B1B1D",
+        image: "images/drop001/MULTI-F1.jpg",
+        gallery: [
+          { src: "images/drop001/MULTI-F1.jpg", label: "Front", alt: "CLOUTLESS MULTI // 001 Jet Black classic crew tee front" },
+        ],
+      },
+      {
+        name: "Deep Purple",
+        hex: "#3D2452",
+        image: "images/drop001/MULTI-F2.jpg",
+        gallery: [
+          { src: "images/drop001/MULTI-F2.jpg", label: "Front", alt: "CLOUTLESS MULTI // 001 Deep Purple classic crew tee front" },
+        ],
+      },
+      {
+        name: "Rust Maroon",
+        hex: "#6B2622",
+        image: "images/drop001/MULTI-F3.jpg",
+        gallery: [
+          { src: "images/drop001/MULTI-F3.jpg", label: "Front", alt: "CLOUTLESS MULTI // 001 Rust Maroon classic crew tee front" },
+        ],
+      },
+    ],
+    image: "images/drop001/MULTI-F1.jpg",
+    alt: "CLOUTLESS MULTI // 001 Classic Crew T-Shirt in Jet Black",
     gallery: [
-      {
-        src: "images/drop001/static-back.jpg",
-        label: "Back",
-        alt: "CLOUTLESS Full Static 400 GSM Black Oversized Hoodie back view with ZERO NOISE FULL STATIC DTG print and red barcode",
-      },
-      {
-        src: "images/drop001/static-front.jpg",
-        label: "Front",
-        alt: "CLOUTLESS Full Static 400 GSM Black Oversized Hoodie front view with minimal slashed zero chest mark",
-      },
+      { src: "images/drop001/MULTI-F1.jpg", label: "Front", alt: "CLOUTLESS MULTI // 001 Jet Black classic crew tee front" },
     ],
-    alt: "CLOUTLESS Full Static 400 GSM Oversized Hoodie — Black back view",
     shortDescription:
-      "Built heavy for cold nights and clean street layering. Structured double-layer hood, roomy kangaroo pocket, minimal front Ø mark, and signature ZERO NOISE / FULL STATIC backprint.",
+      "Clean 180 GSM bio-washed cotton regular-fit tee (UC21) with minimal 4\" Cloutless collar/chest wordmark. Return & exchange NOT available.",
     description:
-      "Built heavy for cold nights and clean street layering. The Full Static Pullover Hoodie drops with a structured double-layer hood, roomy kangaroo pocket, minimal front Ø mark, and crisp DTG back graphic featuring the Ø crosshair, ZERO NOISE / FULL STATIC typography, and crimson barcode.",
+      "Our sharpest everyday essential on the Qikink UC21 Unisex Classic Crew T-Shirt blank — 180 GSM 100% Super Combed Cotton, bio-washed and pre-shrunk with double-stitched seams and a Lycra ribbed crew neck. Finished with a clean 4\" × 0.84\" micro Cloutless wordmark (DTF Print). Note: This is a Regular Fit tee (not oversized). WhatsApp us on 9313025584 if you want exact UC21 measurements before buying — return and exchange are NOT available.",
     details: [
-      "Tags: DROP_001",
-      "Fabric: 400 GSM TriLayer Cotton-Poly Sandwich Fleece (Pre-Shrunk & Bio-Washed)",
-      "Fit: Unisex Oversized Drop-Shoulder Pullover Fit",
-      "Printing: DTG Print (Minimal front Ø mark + Bold back ZERO NOISE / FULL STATIC graphic)",
-      "Sizes: XS, S, M, L, XL — same price for all sizes (reference size chart starts at S)",
+      "Blank: Qikink UC21 — Unisex Classic Crew T-Shirt",
+      "Fabric: 180 GSM, 100% Super Combed Cotton (Melange: 90% Cotton / 10% Melange)",
+      "Finish: Bio-washed, pre-shrunk, double-stitched seams, Lycra ribbed neck",
+      "Fit: Unisex Regular Fit (true to size — NOT oversized)",
+      "Print: Minimal 4\" × 0.84\" micro chest logo (DTF Print)",
+      "Colors shown: Jet Black, Deep Purple, Rust Maroon",
+      "Sizes: XS, S, M, L, XL — same price for all sizes",
+      "Policy: Return and exchange are NOT available (Final Sale)",
     ],
-    care: "Machine wash cold inside-out. Do not bleach. Do not iron directly on print. Dry flat in shade.",
-    rating: 0,
-    reviewCount: 0,
+    care:
+      "Cold gentle machine wash inside-out with mild detergent. Do not bleach or iron directly on the logo print. Dry in shade. Return & exchange not available.",
   },
   {
     id: 6,
-    sku: "BC33",
-    tags: ["DROP_001"],
-    name: "CLOUTLESS Signal Ø Classic Cap — Matte Black",
-    category: "caps",
-    categoryLabel: "Cap",
-    price: 469,
-    compareAtPrice: 749,
-    badge: "Out of Stock",
-    color: "Matte Black",
-    fit: "Unisex Adjustable Free Size",
-    printMethod: "Embroidery",
-    material: "280 GSM Cotton Drill (BC33) / Textured Ottoman Fabric (BC50)",
-    sizes: ["FREE"],
-    outOfStockSizes: ["FREE"],
-    sizePriceNote: "One size fits most (adjustable strap)",
+    sku: "FS-MF31",
+    name: "CLOUTLESS FS // 001 — Full Sleeve Essential Tee",
+    category: "full-sleeve",
+    categoryLabel: "Full Sleeve Tee",
+    badge: "New",
+    price: 499,
+    compareAtPrice: 649,
+    color: "Jet Black",
+    fit: "Unisex Regular Fit",
+    printMethod: "DTF Print",
+    material: "180 GSM • 100% Super Combed Cotton (Bio-Washed & Pre-Shrunk)",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Same price for all sizes (S–XXL) • 5 Colors",
     sizeChartKey: null,
-    featured: true,
-    inStock: false,
-    image: "images/drop001/cap-front.jpg",
-    gallery: [
+    featured: false,
+    tags: ["DROP-001", "FULL SLEEVE", "MF31"],
+    colors: [
       {
-        src: "images/drop001/cap-front.jpg",
-        label: "Front",
-        alt: "CLOUTLESS Signal Ø Classic Matte Black Cap front view with bone-white embroidered slashed zero logo",
+        name: "Jet Black",
+        hex: "#1D1D20",
+        image: "images/drop001/FS-F1.jpg",
+        gallery: [
+          { src: "images/drop001/FS-F1.jpg", label: "Front", alt: "CLOUTLESS FS // 001 Jet Black full sleeve tee front" },
+          { src: "images/drop001/FS-B1.jpg", label: "Back", alt: "CLOUTLESS FS // 001 Jet Black full sleeve tee back" },
+        ],
+      },
+      {
+        name: "Maroon",
+        hex: "#58222B",
+        image: "images/drop001/FS-F2.jpg",
+        gallery: [
+          { src: "images/drop001/FS-F2.jpg", label: "Front", alt: "CLOUTLESS FS // 001 Maroon full sleeve tee front" },
+          { src: "images/drop001/FS-B2.jpg", label: "Back", alt: "CLOUTLESS FS // 001 Maroon full sleeve tee back" },
+        ],
+      },
+      {
+        name: "Heather Grey",
+        hex: "#B1B4B8",
+        image: "images/drop001/FS-F3.jpg",
+        gallery: [
+          { src: "images/drop001/FS-F3.jpg", label: "Front", alt: "CLOUTLESS FS // 001 Heather Grey full sleeve tee front" },
+          { src: "images/drop001/FS-B4.jpg", label: "Back", alt: "CLOUTLESS FS // 001 Heather Grey full sleeve tee back" },
+        ],
+      },
+      {
+        name: "Bottle Green",
+        hex: "#1F422B",
+        image: "images/drop001/FS-F4.jpg",
+        gallery: [
+          { src: "images/drop001/FS-F4.jpg", label: "Front", alt: "CLOUTLESS FS // 001 Bottle Green full sleeve tee front" },
+          { src: "images/drop001/FS-B5.jpg", label: "Back", alt: "CLOUTLESS FS // 001 Bottle Green full sleeve tee back" },
+        ],
+      },
+      {
+        name: "Royal Blue",
+        hex: "#293572",
+        image: "images/drop001/FS-F5.jpg",
+        gallery: [
+          { src: "images/drop001/FS-F5.jpg", label: "Front", alt: "CLOUTLESS FS // 001 Royal Blue full sleeve tee front" },
+        ],
       },
     ],
-    alt: "CLOUTLESS Signal Ø Classic Cap — Matte Black front view",
-    shortDescription:
-      "Clean finishing piece for any fit. Structured matte black crown, curved visor, and crisp bone-white Ø embroidery on the front panel.",
-    description:
-      "Clean finishing piece for any fit. The Signal Cap features a structured matte black crown, smooth curved visor, clean blank sides, and crisp bone-white Ø embroidery across the front panel.",
-    details: [
-      "Tags: DROP_001",
-      "Fabric: 280 GSM Cotton Drill (BC33) / Textured Ottoman Fabric (BC50)",
-      "Fit: Unisex Adjustable Free Size (One Size Fits Most)",
-      "Branding: Front-panel bone-white Ø Embroidery",
+    image: "images/drop001/FS-F1.jpg",
+    alt: "CLOUTLESS FS // 001 Full Sleeve Essential Tee in Jet Black",
+    gallery: [
+      { src: "images/drop001/FS-F1.jpg", label: "Front", alt: "CLOUTLESS FS // 001 Jet Black full sleeve tee front" },
+      { src: "images/drop001/FS-B1.jpg", label: "Back", alt: "CLOUTLESS FS // 001 Jet Black full sleeve tee back" },
     ],
-    care: "Spot clean gently with cold water and mild soap. Do not machine wash or wring. Air dry in shade.",
-    rating: 0,
-    reviewCount: 0,
+    shortDescription:
+      "180 GSM bio-washed cotton full sleeve tee (MF31) with minimal 2.25\" Ø chest mark across 5 staple colourways. Return & exchange NOT available.",
+    description:
+      "Built on the Qikink MF31 Men's Full Sleeve T-Shirt blank — 180 GSM 100% Super Combed Cotton (Melange Heather Grey: 90% Cotton / 10% Melange), bio-washed and pre-shrunk with double-stitched seams, ribbed crew neck, and neck tape. Topped with a minimal 2.25\" × 2.25\" centered Ø chest emblem (DTF Print). Regular fit — message us on WhatsApp (9313025584) for exact MF31 measurements before buying. Important: Return and exchange are NOT available.",
+    details: [
+      "Blank: Qikink MF31 — Men's Full Sleeve T-Shirt",
+      "Fabric: 180 GSM, 100% Super Combed Cotton (Heather Grey: 90% Cotton / 10% Melange)",
+      "Build: Bio-washed, pre-shrunk, double-stitched seams, ribbed neck with neck tape",
+      "Fit: Unisex Regular Fit",
+      "Print: Minimal 2.25\" × 2.25\" centered Ø emblem (DTF Print)",
+      "Available colors: Jet Black, Maroon, Heather Grey, Bottle Green, Royal Blue",
+      "Sizes: S, M, L, XL, XXL — same price for all sizes",
+      "Policy: Return and exchange are NOT available (Final Sale)",
+    ],
+    care:
+      "Machine wash cold inside-out with like colours. Do not bleach or iron directly on the emblem. Line dry in shade. Return & exchange not available.",
+  },
+  {
+    id: 7,
+    sku: "JP-UH32",
+    name: "CLOUTLESS JP // 001 — Katakana 400 GSM Hoodie",
+    category: "hoodies",
+    categoryLabel: "400 GSM Oversized Hoodie",
+    badge: "Limited",
+    price: 1149,
+    compareAtPrice: 1499,
+    color: "Matte Black",
+    fit: "Oversized Boxy Hoodie Fit",
+    printMethod: "DTF Print",
+    material: "400 GSM • TriLayer Cotton-Poly Sandwich Fleece (90% Cotton, 10% Polyester)",
+    sizes: ["S", "M", "L", "XL"],
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Same price for all sizes (S–XL) • 400 GSM Heavyweight",
+    sizeChartKey: "hoodie-uh32",
+    featured: true,
+    tags: ["DROP-001", "400 GSM", "UH32"],
+    colors: [
+      {
+        name: "Matte Black",
+        hex: "#19191C",
+        image: "images/drop001/JP-B1.jpg",
+        gallery: [
+          { src: "images/drop001/JP-B1.jpg", label: "Back", alt: "CLOUTLESS JP // 001 Matte Black 400 GSM hoodie back vertical Katakana graphic" },
+          { src: "images/drop001/JP-F1.jpg", label: "Front", alt: "CLOUTLESS JP // 001 Matte Black 400 GSM hoodie front emblem" },
+        ],
+      },
+    ],
+    image: "images/drop001/JP-B1.jpg",
+    alt: "CLOUTLESS JP // 001 Vertical Katakana 400 GSM Oversized Hoodie (back view)",
+    gallery: [
+      { src: "images/drop001/JP-B1.jpg", label: "Back", alt: "CLOUTLESS JP // 001 Matte Black 400 GSM hoodie back vertical Katakana graphic" },
+      { src: "images/drop001/JP-F1.jpg", label: "Front", alt: "CLOUTLESS JP // 001 Matte Black 400 GSM hoodie front emblem" },
+    ],
+    shortDescription:
+      "Heavyweight 400 GSM TriLayer oversized hoodie (UH32) with minimal front Ø mark & vertical Japanese Katakana back print. Return & exchange NOT available.",
+    description:
+      "Constructed on the Qikink UH32 TriLayer Comfort Oversized Hoodie — a serious 400 GSM Cotton-Poly Sandwich fleece (90% Combed Cotton, 10% Structural Polyester core) with a warm brushed interior and structured oversized drape. Styled with a crisp 2\" × 2\" front Ø emblem and a bold 8\" × 12\" vertical Katakana クラウトレス (Cloutless) back graphic (DTF Print). Important: Return and exchange are NOT available — please double-check the UH32 size chart before purchasing.",
+    details: [
+      "Blank: Qikink UH32 — TriLayer Comfort Oversized Hoodie",
+      "Fabric: 400 GSM Cotton-Poly Sandwich Fleece (90% Combed Cotton / 10% Polyester)",
+      "Interior: Soft brushed fleece lining with structured hood & kangaroo pocket",
+      "Print: Front 2\" × 2\" Ø emblem + 8\" × 12\" vertical Katakana back print (DTF Print)",
+      "Color: Matte Black",
+      "Sizes: S, M, L, XL — same price for all sizes",
+      "Policy: Return and exchange are NOT available (Final Sale)",
+    ],
+    care:
+      "Cold gentle wash inside-out with mild detergent. Do not bleach, wring, or tumble dry high. Never iron directly over the DTF prints. Dry flat in shade. Return & exchange not available.",
+  },
+  {
+    id: 8,
+    sku: "ZP-UH38",
+    name: "CLOUTLESS ZP // 001 — Full-Zip 400 GSM Hoodie",
+    category: "hoodies",
+    categoryLabel: "400 GSM Full-Zip Hoodie",
+    badge: "Essential",
+    price: 1099,
+    compareAtPrice: 1399,
+    color: "Matte Black",
+    fit: "Relaxed Boxy Zip Fit",
+    printMethod: "DTF Print",
+    material: "400 GSM • TriLayer Cotton-Poly Brushed Fleece (90% Cotton, 10% Polyester)",
+    sizes: ["S", "M", "L", "XL"],
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Same price for all sizes (S–XL) • Metal Zipper",
+    sizeChartKey: "ziphoodie-uh38",
+    featured: true,
+    tags: ["DROP-001", "400 GSM", "UH38"],
+    colors: [
+      {
+        name: "Matte Black",
+        hex: "#19191C",
+        image: "images/drop001/ZP-F1.jpg",
+        gallery: [
+          { src: "images/drop001/ZP-F1.jpg", label: "Front", alt: "CLOUTLESS ZP // 001 Matte Black full-zip 400 GSM hoodie front" },
+          { src: "images/drop001/ZP-B1.jpg", label: "Back", alt: "CLOUTLESS ZP // 001 Matte Black full-zip 400 GSM hoodie back" },
+        ],
+      },
+    ],
+    image: "images/drop001/ZP-F1.jpg",
+    alt: "CLOUTLESS ZP // 001 Full-Zip 400 GSM Heavyweight Hoodie in Matte Black",
+    gallery: [
+      { src: "images/drop001/ZP-F1.jpg", label: "Front", alt: "CLOUTLESS ZP // 001 Matte Black full-zip 400 GSM hoodie front" },
+      { src: "images/drop001/ZP-B1.jpg", label: "Back", alt: "CLOUTLESS ZP // 001 Matte Black full-zip 400 GSM hoodie back" },
+    ],
+    shortDescription:
+      "400 GSM TriLayer full-zip hoodie (UH38) with metal zipper and left-chest Ø + red accent mark. Return & exchange NOT available.",
+    description:
+      "Built on the Qikink UH38 TriLayer Zip Hoodie — heavyweight 400 GSM Cotton-Poly Sandwich brushed fleece (90% Cotton, 10% Polyester) paired with a sturdy full-length metal zipper, split kangaroo pockets, and structured hood. Features the clean 3\" × 3\" Ø + red bar left-chest DTF emblem with a stealth solid black back for effortless layering. Important: Return and exchange are NOT available — please verify your size from the UH38 chart before ordering.",
+    details: [
+      "Blank: Qikink UH38 — TriLayer Zip Hoodie",
+      "Fabric: 400 GSM Cotton-Poly Sandwich Brushed Fleece (90% Cotton / 10% Polyester)",
+      "Hardware: Full-length metal zipper + split kangaroo pocket",
+      "Print: Left-chest 3\" × 3\" Ø + red accent emblem (DTF Print)",
+      "Color: Matte Black",
+      "Sizes: S, M, L, XL — same price for all sizes",
+      "Policy: Return and exchange are NOT available (Final Sale)",
+    ],
+    care:
+      "Zip closed before washing. Cold gentle wash inside-out with dark colours. Do not bleach or tumble dry. Iron inside-out away from print and metal zip. Return & exchange not available.",
+  },
+  {
+    id: 9,
+    sku: "DAD-BC33",
+    name: "CLOUTLESS DAD // 001 — Signal Embroidered Cap",
+    category: "caps",
+    categoryLabel: "Embroidered Cap",
+    badge: "Essential",
+    price: 499,
+    compareAtPrice: 649,
+    color: "Matte Black",
+    fit: "Structured Curved Brim • Free Size",
+    printMethod: "Embroidery",
+    material: "280 GSM • Cotton Drill Fabric",
+    sizes: ["Free Size"],
+    outOfStockSizes: [],
+    inStock: true,
+    sizePriceNote: "Adjustable Free Size • Raised White Embroidery",
+    sizeChartKey: null,
+    featured: true,
+    tags: ["DROP-001", "EMBROIDERY", "BC33"],
+    colors: [
+      {
+        name: "Matte Black",
+        hex: "#161618",
+        image: "images/drop001/DAD-F1.jpg",
+        gallery: [
+          { src: "images/drop001/DAD-F1.jpg", label: "Front", alt: "CLOUTLESS DAD // 001 Matte Black embroidered Ø baseball cap" },
+        ],
+      },
+    ],
+    image: "images/drop001/DAD-F1.jpg",
+    alt: "CLOUTLESS DAD // 001 Signal Embroidered Baseball Cap in Matte Black",
+    gallery: [
+      { src: "images/drop001/DAD-F1.jpg", label: "Front", alt: "CLOUTLESS DAD // 001 Matte Black embroidered Ø baseball cap" },
+    ],
+    shortDescription:
+      "280 GSM cotton drill classic baseball cap (BC33) with crisp raised white Ø embroidery. Return & exchange NOT available.",
+    description:
+      "Built on the Qikink BC33 Unisex Classic Baseball Cap — durable 280 GSM Cotton Drill fabric with a structured 6-panel crown, stitched eyelets, pre-curved brim, and adjustable back strap for all-day comfort. Finished with high-density white Ø embroidery centered on the front panel. Important: Return and exchange are NOT available — please review product details before purchasing.",
+    details: [
+      "Blank: Qikink BC33 — Unisex Classic Baseball Cap",
+      "Fabric: 280 GSM Cotton Drill",
+      "Branding: Raised white front Ø Embroidery",
+      "Fit: Free Size (adjustable back strap — fits most heads)",
+      "Color: Matte Black",
+      "Policy: Return and exchange are NOT available (Final Sale)",
+    ],
+    care:
+      "Spot clean gently with cold water and mild soap using a soft cloth. Do not machine wash, bleach, wring, or tumble dry. Reshape brim and air dry in shade. Return & exchange not available.",
   },
 ];
 
 /* --------------------------------------------------------------------------
-   REVIEWS — Empty until real customer reviews arrive after orders open
+   CATEGORY LIST (Fallback / Display Reference)
    -------------------------------------------------------------------------- */
-const REVIEWS = [];
+const DROP_CATEGORIES = [
+  { label: "Oversized & Acid Wash Tees", note: "240 GSM UC61 & 260 GSM UT27" },
+  { label: "Classic & Full Sleeve Tees", note: "180 GSM UC21 & MF31" },
+  { label: "400 GSM Hoodies", note: "UH32 Pullover & UH38 Full-Zip" },
+  { label: "Embroidered Caps", note: "280 GSM BC33 Cotton Drill" },
+];
 
 /* --------------------------------------------------------------------------
-   FAQs (honest startup policies — DROP 001 live, orders paused / out of stock)
+   FAQs (Realistic, Startup-Honest, No Returns / Exchanges)
    -------------------------------------------------------------------------- */
 const FAQS = [
   {
-    q: "Why are all DROP 001 items showing Out of Stock?",
-    a: "We have paused orders for a few days while finalizing our launch setup. All 6 DROP 001 pieces and exact size charts are live so you can browse and pick your fit — tap WhatsApp (9313025584) to get notified first when orders open.",
+    q: "Are there any returns or exchanges?",
+    a: "No — we do NOT offer returns or exchanges. All DROP-001 orders are final sale. Please carefully check the size chart (or WhatsApp us on 9313025584 for UC21 / MF31 measurements) before placing your order.",
   },
   {
-    q: "How are the T-shirts, hoodies, and cap printed?",
-    a: "All T-shirts and hoodies use crisp DTG (Direct-to-Garment) printing sized for the best visual quality on each garment. The Signal Ø Classic Cap uses raised front-panel embroidery.",
+    q: "How do I place an order right now?",
+    a: "Add your pieces, pick your exact colour and size, go to your Bag, fill in your delivery details, and tap 'Place Order on WhatsApp'. Your pre-filled Cash on Delivery (COD) order opens straight in WhatsApp for instant confirmation.",
   },
   {
-    q: "Are prices the same for all sizes (XS–XL)?",
-    a: "Yes! Every T-shirt and hoodie is the exact same price across XS, S, M, L, and XL. Any unavailable size will appear crossed out.",
+    q: "Is UPI payment working?",
+    a: "UPI is temporarily down right now and will start soon. Cash on Delivery (COD) is live and available on every DROP-001 order.",
   },
   {
-    q: "Do you offer returns or exchanges?",
-    a: "No. All sales are final with no return or exchange policy. Please check the exact size chart uploaded on each product page before ordering, or WhatsApp us (9313025584) if you want help choosing your fit.",
+    q: "What fabrics are used in DROP-001?",
+    a: "Every blank is clearly listed on its product page: UC61 (240 GSM Acid Wash Cotton), UT27 (260 GSM TriLayer Terry), UC21 & MF31 (180 GSM Bio-Washed Cotton), UH32 & UH38 (400 GSM TriLayer Fleece Hoodies), and BC33 (280 GSM Cotton Drill Cap).",
   },
   {
-    q: "Which payment methods will be available when orders reopen?",
-    a: "Cash on Delivery (COD) will be open first once orders resume. UPI payments are temporarily down right now and will start soon.",
+    q: "Is the price the same for all sizes?",
+    a: "Yes! Every size listed on a product (XS–XL, S–XL, or S–XXL depending on the blank) carries the exact same price.",
   },
   {
-    q: "How does dispatch work since you are a startup?",
-    a: "Every order is handled personally by our founding startup team with direct updates sent over WhatsApp.",
+    q: "How much is shipping across India?",
+    a: "Shipping is ₹79 on orders under ₹999, and FREE automatically on orders of ₹999 or above.",
   },
 ];

@@ -853,6 +853,8 @@ ol {
   font-size: 11px;
   font-weight: 700;
   color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .product-card__actions {
@@ -2652,6 +2654,72 @@ body.cl-site-locked {
 .cl-lock-dismiss:focus-visible {
   color: #f0ece4;
   outline: none;
+}
+
+/* 23. COLOR SWATCH SELECTOR (Product Detail + Card Preview Dots)
+   -------------------------------------------------------------------------- */
+.card-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+
+.card-swatch-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 236, 228, 0.35);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.card-swatch-more {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-left: 2px;
+}
+
+.color-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+}
+
+.color-swatch:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.color-swatch.is-active {
+  border-color: var(--accent);
+  background: rgba(230, 46, 46, 0.12);
+  color: var(--text);
+}
+
+.color-swatch__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 236, 228, 0.42);
+  flex-shrink: 0;
 }
 
 .cl-lock-badge {

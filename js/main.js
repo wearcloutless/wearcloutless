@@ -158,6 +158,22 @@
     return (product.sizes || []).filter((sz) => !oos.has(sz));
   }
 
+  function getDefaultColor(product) {
+    if (product && Array.isArray(product.colors) && product.colors.length > 0) {
+      return product.colors[0].name;
+    }
+    return (product && product.color) || "";
+  }
+
+  function getColorVariant(product, colorName) {
+    if (!product || !Array.isArray(product.colors) || product.colors.length === 0) {
+      return null;
+    }
+    return (
+      product.colors.find((c) => c.name === colorName) || product.colors[0]
+    );
+  }
+
   function addToCart(productId, size, qty = 1, options = {}) {
     const product = getProductById(productId);
     if (!product) return false;
@@ -179,27 +195,41 @@
       return false;
     }
 
+    const chosenColor = options.color || getDefaultColor(product);
     const safeQty = Math.max(1, Math.min(10, Number(qty) || 1));
     const cart = getCart();
-    const existing = cart.find((item) => item.id === product.id && item.size === chosenSize);
+    const existing = cart.find(
+      (item) =>
+        item.id === product.id &&
+        item.size === chosenSize &&
+        (item.color || getDefaultColor(product)) === chosenColor
+    );
 
     if (existing) {
       existing.qty = Math.min(10, existing.qty + safeQty);
     } else {
-      cart.push({ id: product.id, size: chosenSize, qty: safeQty });
+      cart.push({ id: product.id, size: chosenSize, color: chosenColor, qty: safeQty });
     }
 
     saveCart(cart);
 
     if (!options.silent) {
-      showToast(`Added ${product.name} (${chosenSize})`, "cart.html", "View Bag");
+      showToast(
+        `Added ${product.name} (${chosenColor}, ${chosenSize})`,
+        "cart.html",
+        "View Bag"
+      );
     }
     return true;
   }
 
-  function updateCartQty(productId, size, delta) {
+  function updateCartQty(productId, size, color, delta) {
     const cart = getCart();
-    const index = cart.findIndex((item) => item.id === Number(productId) && item.size === size);
+    const index = cart.findIndex((item) => {
+      const p = getProductById(item.id);
+      const itemColor = item.color || getDefaultColor(p);
+      return item.id === Number(productId) && item.size === size && itemColor === color;
+    });
     if (index === -1) return;
 
     cart[index].qty += delta;
@@ -212,10 +242,12 @@
     saveCart(cart);
   }
 
-  function removeFromCart(productId, size) {
-    const cart = getCart().filter(
-      (item) => !(item.id === Number(productId) && item.size === size)
-    );
+  function removeFromCart(productId, size, color) {
+    const cart = getCart().filter((item) => {
+      const p = getProductById(item.id);
+      const itemColor = item.color || getDefaultColor(p);
+      return !(item.id === Number(productId) && item.size === size && itemColor === color);
+    });
     saveCart(cart);
   }
 
@@ -406,6 +438,21 @@
           <div style="font-size: 11.5px; color: var(--text-dim);">
             ${escapeHtml(product.sizePriceNote || "Same price for all sizes")}
           </div>
+          ${
+            Array.isArray(product.colors) && product.colors.length > 1
+              ? `
+                <div class="card-swatches" aria-label="${product.colors.length} color options">
+                  ${product.colors
+                    .map(
+                      (c) =>
+                        `<span class="card-swatch-dot" style="background: ${escapeHtml(c.hex)};" title="${escapeHtml(c.name)}"></span>`
+                    )
+                    .join("")}
+                  <span class="card-swatch-more">${product.colors.length} colors</span>
+                </div>
+              `
+              : ""
+          }
           <div class="product-card__actions">
             ${
               isOos
@@ -819,13 +866,23 @@
     let selectedSize = availableSizes.includes("M")
       ? "M"
       : availableSizes[0] || "";
+    const colorList = Array.isArray(product.colors) && product.colors.length
+      ? product.colors
+      : [{ name: product.color, hex: "#262629", image: product.image, gallery: product.gallery }];
+    let selectedColorObj = colorList[0];
     let quantity = 1;
     const discount = getDiscountPercent(product.price, product.compareAtPrice);
-    const gallery = Array.isArray(product.gallery) && product.gallery.length
-      ? product.gallery
-      : [{ src: product.image, label: "View", alt: product.alt }];
+    function getActiveGallery(colorObj) {
+      if (colorObj && Array.isArray(colorObj.gallery) && colorObj.gallery.length) {
+        return colorObj.gallery;
+      }
+      return Array.isArray(product.gallery) && product.gallery.length
+        ? product.gallery
+        : [{ src: (colorObj && colorObj.image) || product.image, label: "View", alt: product.alt }];
+    }
+    const gallery = getActiveGallery(selectedColorObj);
     const waInquiry = buildWhatsAppUrl(
-      `Hi Cloutless! Please notify me when ${product.name} (${formatINR(product.price)}) is back in stock.`
+      `Hi Cloutless! I have a question about ${product.name} (${product.sku || "DROP-001"}, ${formatINR(product.price)}).`
     );
 
     root.innerHTML = `
@@ -916,10 +973,39 @@
           <p style="color: var(--text-muted);">${escapeHtml(product.shortDescription)}</p>
 
           <div class="spec-chips">
-            <span class="spec-chip">${escapeHtml(product.color)}</span>
+            <span class="spec-chip" id="pdp-color-chip">${escapeHtml(selectedColorObj.name)}</span>
             <span class="spec-chip">${escapeHtml(product.fit)}</span>
             ${product.printMethod ? `<span class="spec-chip">${escapeHtml(product.printMethod)}</span>` : ""}
           </div>
+
+          ${
+            colorList.length > 1
+              ? `
+                <div>
+                  <div class="size-header">
+                    <label>Select Color: <span id="selected-color-label" style="color: var(--text);">${escapeHtml(selectedColorObj.name)}</span></label>
+                  </div>
+                  <div class="color-swatch-row" role="group" aria-label="Product colors">
+                    ${colorList
+                      .map(
+                        (c, idx) => `
+                          <button
+                            type="button"
+                            class="color-swatch ${idx === 0 ? "is-active" : ""}"
+                            data-color-idx="${idx}"
+                            aria-pressed="${idx === 0 ? "true" : "false"}"
+                          >
+                            <span class="color-swatch__dot" style="background: ${escapeHtml(c.hex)};" aria-hidden="true"></span>
+                            <span>${escapeHtml(c.name)}</span>
+                          </button>
+                        `
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              `
+              : ""
+          }
 
           <div>
             <div class="size-header">
@@ -962,7 +1048,7 @@
           </div>
 
           <div class="policy-callout">
-            <strong>Final Sale — No Returns or Exchanges:</strong> Please check the size chart carefully before ordering once stock reopens.
+            <strong>Return &amp; Exchange NOT Available (Final Sale):</strong> Please check the size chart carefully${product.sizeChartKey ? "" : " or message us on WhatsApp (9313025584) for exact measurements"} before ordering.
           </div>
 
           ${
@@ -1050,7 +1136,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
               <div class="accordion-panel">
-                <p><strong>No returns or exchanges are available.</strong> All orders are final sale. Please double-check the size chart before purchasing once orders reopen.</p>
+                <p><strong>Return and exchange are NOT available.</strong> All orders are final sale. Please double-check the size chart (or WhatsApp us on ${escapeHtml(STORE_CONFIG.displayPhone)}) before placing your order.</p>
               </div>
             </div>
           </div>
@@ -1058,15 +1144,75 @@
       </div>
     `;
 
-    // Gallery thumbnail switcher (Front / Back)
+    // Gallery thumbnail switcher (Front / Back) + dynamic color switcher
     const mainImg = document.getElementById("pdp-main-img");
-    root.querySelectorAll("[data-gallery-src]").forEach((thumb) => {
-      thumb.addEventListener("click", () => {
-        if (mainImg) {
-          mainImg.src = thumb.getAttribute("data-gallery-src");
-          mainImg.alt = thumb.getAttribute("data-gallery-alt") || product.alt;
+    function bindGalleryThumbs() {
+      root.querySelectorAll("[data-gallery-src]").forEach((thumb) => {
+        thumb.addEventListener("click", () => {
+          if (mainImg) {
+            mainImg.src = thumb.getAttribute("data-gallery-src");
+            mainImg.alt = thumb.getAttribute("data-gallery-alt") || product.alt;
+          }
+          root.querySelectorAll("[data-gallery-src]").forEach((t) => t.classList.toggle("is-active", t === thumb));
+        });
+      });
+    }
+    bindGalleryThumbs();
+
+    const colorLabel = document.getElementById("selected-color-label");
+    const colorChip = document.getElementById("pdp-color-chip");
+    const galleryWrap = root.querySelector(".pdp-gallery");
+    root.querySelectorAll("[data-color-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-color-idx"));
+        const nextColor = colorList[idx];
+        if (!nextColor) return;
+        selectedColorObj = nextColor;
+        if (colorLabel) colorLabel.textContent = nextColor.name;
+        if (colorChip) colorChip.textContent = nextColor.name;
+        root.querySelectorAll("[data-color-idx]").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+
+        const nextGallery = getActiveGallery(nextColor);
+        if (mainImg && nextGallery[0]) {
+          mainImg.src = nextGallery[0].src;
+          mainImg.alt = nextGallery[0].alt || product.alt;
         }
-        root.querySelectorAll("[data-gallery-src]").forEach((t) => t.classList.toggle("is-active", t === thumb));
+        const existingThumbs = galleryWrap ? galleryWrap.querySelector(".pdp-thumbs") : null;
+        if (galleryWrap) {
+          const thumbsMarkup =
+            nextGallery.length > 1
+              ? `
+                <div class="pdp-thumbs" role="group" aria-label="Product views">
+                  ${nextGallery
+                    .map(
+                      (img, gIdx) => `
+                        <button
+                          type="button"
+                          class="pdp-thumb ${gIdx === 0 ? "is-active" : ""}"
+                          data-gallery-src="${escapeHtml(img.src)}"
+                          data-gallery-alt="${escapeHtml(img.alt)}"
+                          aria-label="Show ${escapeHtml(img.label)} view"
+                        >
+                          <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy" width="160" height="205" />
+                          <span>${escapeHtml(img.label)}</span>
+                        </button>
+                      `
+                    )
+                    .join("")}
+                </div>
+              `
+              : "";
+          if (existingThumbs) {
+            existingThumbs.outerHTML = thumbsMarkup;
+          } else if (thumbsMarkup) {
+            galleryWrap.insertAdjacentHTML("beforeend", thumbsMarkup);
+          }
+          bindGalleryThumbs();
+        }
       });
     });
 
@@ -1102,9 +1248,14 @@
         updateQtyDisplay();
       });
 
-      addBtn.addEventListener("click", () => addToCart(product.id, selectedSize, quantity));
+      addBtn.addEventListener("click", () =>
+        addToCart(product.id, selectedSize, quantity, { color: selectedColorObj.name })
+      );
       document.getElementById("pdp-buy-now-btn").addEventListener("click", () => {
-        addToCart(product.id, selectedSize, quantity, { silent: true });
+        addToCart(product.id, selectedSize, quantity, {
+          silent: true,
+          color: selectedColorObj.name,
+        });
         window.location.href = "cart.html";
       });
     }
@@ -1213,26 +1364,29 @@
                 .map((item) => {
                   const p = getProductById(item.id);
                   if (!p) return "";
+                  const itemColor = item.color || getDefaultColor(p);
+                  const variant = getColorVariant(p, itemColor);
+                  const thumbSrc = (variant && variant.image) || p.image;
                   const lineTotal = p.price * item.qty;
                   return `
                     <article class="cart-item">
                       <a href="product.html?id=${p.id}">
-                        <img class="cart-item__img" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.alt)}" width="120" height="160" />
+                        <img class="cart-item__img" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(p.alt)}" width="120" height="160" />
                       </a>
                       <div class="cart-item__info">
                         <div class="cart-item__top">
                           <a class="cart-item__title" href="product.html?id=${p.id}">${escapeHtml(p.name)}</a>
                           <strong>${formatINR(lineTotal)}</strong>
                         </div>
-                        <p class="cart-item__sub">Size: ${escapeHtml(item.size)} • ${escapeHtml(p.color)}</p>
+                        <p class="cart-item__sub">Size: ${escapeHtml(item.size)} • ${escapeHtml(itemColor)}</p>
                         <p class="cart-item__sub">${formatINR(p.price)} each</p>
                         <div class="cart-item__bottom">
                           <div class="qty-control">
-                            <button type="button" data-cart-dec="${p.id}" data-size="${escapeHtml(item.size)}" aria-label="Decrease quantity">−</button>
+                            <button type="button" data-cart-dec="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(itemColor)}" aria-label="Decrease quantity">−</button>
                             <span>${item.qty}</span>
-                            <button type="button" data-cart-inc="${p.id}" data-size="${escapeHtml(item.size)}" aria-label="Increase quantity">+</button>
+                            <button type="button" data-cart-inc="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(itemColor)}" aria-label="Increase quantity">+</button>
                           </div>
-                          <button type="button" class="remove-btn" data-cart-remove="${p.id}" data-size="${escapeHtml(item.size)}">Remove</button>
+                          <button type="button" class="remove-btn" data-cart-remove="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(itemColor)}">Remove</button>
                         </div>
                       </div>
                     </article>
@@ -1390,21 +1544,21 @@
       // Quantity & Remove handlers
       root.querySelectorAll("[data-cart-dec]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          updateCartQty(btn.dataset.cartDec, btn.dataset.size, -1);
+          updateCartQty(btn.dataset.cartDec, btn.dataset.size, btn.dataset.color, -1);
           couponFeedback = { text: "", isError: false };
           render();
         });
       });
       root.querySelectorAll("[data-cart-inc]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          updateCartQty(btn.dataset.cartInc, btn.dataset.size, 1);
+          updateCartQty(btn.dataset.cartInc, btn.dataset.size, btn.dataset.color, 1);
           couponFeedback = { text: "", isError: false };
           render();
         });
       });
       root.querySelectorAll("[data-cart-remove]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          removeFromCart(btn.dataset.cartRemove, btn.dataset.size);
+          removeFromCart(btn.dataset.cartRemove, btn.dataset.size, btn.dataset.color);
           couponFeedback = { text: "", isError: false };
           showToast("Removed item from bag");
           render();
@@ -1521,7 +1675,8 @@
         const itemLines = cart
           .map((item, idx) => {
             const p = getProductById(item.id);
-            return `${idx + 1}. ${p.name} | Size: ${item.size} | Qty: ${item.qty} | ${formatINR(p.price * item.qty)}`;
+            const itemColor = item.color || getDefaultColor(p);
+            return `${idx + 1}. ${p.name} [${p.sku || "DROP-001"}] | Color: ${itemColor} | Size: ${item.size} | Qty: ${item.qty} | ${formatINR(p.price * item.qty)}`;
           })
           .join("\n");
 
