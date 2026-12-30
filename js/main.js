@@ -1,26 +1,31 @@
 /* ==========================================================================
-   CLOUTLESS — MAIN JAVASCRIPT (Vanilla JS, Zero Frameworks)
+   CLOUTLESS — VANILLA JS STORE ENGINE
    --------------------------------------------------------------------------
-   Handles: mobile menu, persistent shopping cart (localStorage), coupon codes,
-   shop filters, dynamic product detail page, size chart modal, COD checkout
-   (with UPI temporarily-down toggle), FAQ accordions, drop-alert signup, and
-   contact form.
+   Plain ES6+, zero frameworks, CSP-compliant (`script-src 'self'`).
+   Powers: header scroll, mobile menu, search overlay, slide-over bag drawer,
+   empty/live grids, VIEW 2|4 density toggle, PDP swatches/swipe/pincode,
+   size guide modal, full COD checkout (UPI hook via `upiEnabled`), FAQs,
+   archive, and contact form.
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const CART_KEY = "cloutless_cart_v1";
-  const COUPON_KEY = "cloutless_coupon_v1";
-  const DROP_LIST_KEY = "cloutless_drop_alerts_v1";
+  const CART_KEY = "cloutless_bag_v2";
+  const COUPON_KEY = "cloutless_coupon_v2";
+  const DENSITY_KEY = "cloutless_grid_density_v2";
+  const UPDATES_KEY = "cloutless_updates_v2";
+
+  const CATEGORY_LABELS = {
+    tees: "Tees",
+    oversized: "Oversized",
+    hoodies: "Hoodies",
+    caps: "Caps",
+  };
 
   /* ------------------------------------------------------------------------
-     1. SMALL HELPERS
+     1. HELPERS
      ------------------------------------------------------------------------ */
-  function formatINR(amount) {
-    return `${STORE_CONFIG.currency}${Number(amount).toLocaleString("en-IN")}`;
-  }
-
   function escapeHtml(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -30,59 +35,80 @@
       .replace(/'/g, "&#39;");
   }
 
-  function buildWhatsAppUrl(message) {
-    const cleanNumber = String(STORE_CONFIG.whatsappNumber).replace(/\D/g, "");
-    return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+  function formatINR(amount) {
+    return `${STORE_CONFIG.currency}${Number(amount || 0).toLocaleString("en-IN")}`;
   }
 
-  function getDiscountPercent(price, compareAtPrice) {
-    if (!compareAtPrice || compareAtPrice <= price) return 0;
-    return Math.round(((compareAtPrice - price) / compareAtPrice) * 100);
+  function waUrl(message) {
+    const num = String(STORE_CONFIG.whatsappNumber || "").replace(/\D/g, "");
+    return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
   }
 
   function getProductById(id) {
-    const numericId = Number(id);
-    return PRODUCTS.find((p) => p.id === numericId) || null;
+    const n = Number(id);
+    if (!Number.isFinite(n)) return null;
+    return PRODUCTS.find((p) => Number(p.id) === n) || null;
   }
 
-  function starsText(rating) {
-    const full = Math.round(Number(rating) || 5);
-    return "★".repeat(Math.min(5, Math.max(1, full))) + "☆".repeat(Math.max(0, 5 - full));
-  }
-
-  /* ------------------------------------------------------------------------
-     2. TOAST NOTIFICATIONS
-     ------------------------------------------------------------------------ */
-  function showToast(message, linkHref, linkLabel) {
-    let container = document.querySelector(".toast-container");
-    if (!container) {
-      container = document.createElement("div");
-      container.className = "toast-container";
-      container.setAttribute("role", "status");
-      container.setAttribute("aria-live", "polite");
-      document.body.appendChild(container);
+  function getPrimaryColor(product) {
+    if (product && Array.isArray(product.colors) && product.colors.length > 0) {
+      return product.colors[0];
     }
+    return {
+      name: (product && product.color) || "Default",
+      hex: "#111111",
+      images: product && product.image ? [product.image] : [],
+    };
+  }
 
+  function getColorByName(product, name) {
+    if (product && Array.isArray(product.colors) && product.colors.length > 0) {
+      return product.colors.find((c) => c.name === name) || product.colors[0];
+    }
+    return getPrimaryColor(product);
+  }
+
+  function getColorImages(colorObj) {
+    if (colorObj && Array.isArray(colorObj.images) && colorObj.images.length > 0) {
+      return colorObj.images;
+    }
+    return [];
+  }
+
+  function getAvailableSizes(product) {
+    if (!product || product.inStock === false) return [];
+    const oos = new Set(product.outOfStockSizes || []);
+    return (product.sizes || []).filter((s) => !oos.has(s));
+  }
+
+  function getCategoryLabel(cat) {
+    return CATEGORY_LABELS[cat] || String(cat || "").toUpperCase();
+  }
+
+  function showToast(msg, linkHref, linkLabel) {
+    document.querySelectorAll(".toast").forEach((el) => el.remove());
     const toast = document.createElement("div");
     toast.className = "toast";
-    toast.innerHTML = `
-      <span>${escapeHtml(message)}</span>
-      ${linkHref ? `<a href="${escapeHtml(linkHref)}">${escapeHtml(linkLabel || "View Bag")}</a>` : ""}
-    `;
-    container.appendChild(toast);
-
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.innerHTML = `<span>${escapeHtml(msg)}</span>${
+      linkHref ? `<a href="${escapeHtml(linkHref)}">${escapeHtml(linkLabel || "view")}</a>` : ""
+    }`;
+    document.body.appendChild(toast);
     setTimeout(() => {
       toast.style.opacity = "0";
-      toast.style.transform = "translateY(8px)";
-      toast.style.transition = "opacity 220ms ease, transform 220ms ease";
-      setTimeout(() => toast.remove(), 240);
-    }, 2800);
+      setTimeout(() => toast.remove(), 260);
+    }, 2600);
   }
 
   /* ------------------------------------------------------------------------
-     3. COUPON HELPERS (Configured in js/products.js -> COUPONS)
+     2. COUPONS & CART STATE (localStorage)
      ------------------------------------------------------------------------ */
-  function getSavedCouponCode() {
+  function hasCoupons() {
+    return typeof COUPONS !== "undefined" && COUPONS && Object.keys(COUPONS).length > 0;
+  }
+
+  function getSavedCoupon() {
     try {
       return (localStorage.getItem(COUPON_KEY) || "").trim().toUpperCase();
     } catch {
@@ -90,7 +116,7 @@
     }
   }
 
-  function saveCouponCode(code) {
+  function saveCoupon(code) {
     try {
       if (code) localStorage.setItem(COUPON_KEY, code.trim().toUpperCase());
       else localStorage.removeItem(COUPON_KEY);
@@ -99,770 +125,825 @@
     }
   }
 
-  function hasActiveCoupons() {
-    return typeof COUPONS !== "undefined" && Object.keys(COUPONS).length > 0;
-  }
-
-  function calculateCouponDiscount(subtotal, code) {
-    if (!code || !hasActiveCoupons()) {
-      return { valid: false, discount: 0, coupon: null, reason: "" };
+  function calcCoupon(subtotal, rawCode) {
+    if (!rawCode || !hasCoupons()) {
+      return { valid: false, discount: 0, coupon: null, message: "" };
     }
-    const cleanCode = code.trim().toUpperCase();
-    const coupon = COUPONS[cleanCode];
-    if (!coupon) {
-      return { valid: false, discount: 0, coupon: null, reason: "Invalid or expired coupon code." };
+    const code = rawCode.trim().toUpperCase();
+    const c = COUPONS[code];
+    if (!c) {
+      return { valid: false, discount: 0, coupon: null, message: "Code not found or inactive." };
     }
-    if (subtotal < (coupon.minOrder || 0)) {
+    if (subtotal < (c.minOrder || 0)) {
       return {
         valid: false,
         discount: 0,
         coupon: null,
-        reason: `Add ${formatINR(coupon.minOrder - subtotal)} more to use ${coupon.code}.`,
+        message: `Add ${formatINR((c.minOrder || 0) - subtotal)} more to apply ${c.code}.`,
       };
     }
-    let discount = 0;
-    if (coupon.type === "percent") {
-      discount = Math.round((subtotal * coupon.value) / 100);
-    } else if (coupon.type === "flat") {
-      discount = Math.min(subtotal, Number(coupon.value) || 0);
-    }
-    return { valid: true, discount, coupon, reason: "" };
+    const discount =
+      c.type === "percent"
+        ? Math.round((subtotal * Number(c.value || 0)) / 100)
+        : Math.min(subtotal, Number(c.value || 0));
+    return { valid: true, discount, coupon: c, message: `${c.code} applied.` };
   }
 
-  /* ------------------------------------------------------------------------
-     4. SHOPPING CART (Stored in localStorage so it survives page refresh)
-     ------------------------------------------------------------------------ */
-  function getCart() {
+  function getBag() {
     try {
       const raw = localStorage.getItem(CART_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(parsed)) return [];
-      return parsed.filter((item) => getProductById(item.id) && item.qty > 0);
+      return parsed.filter((item) => getProductById(item.id) && Number(item.qty) > 0);
     } catch {
       return [];
     }
   }
 
-  function saveCart(cart) {
+  function saveBag(bag) {
     try {
-      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      localStorage.setItem(CART_KEY, JSON.stringify(bag));
     } catch {
       // ignore storage restrictions
     }
-    updateCartBadges();
+    updateBagCounts();
+    renderBagDrawer();
   }
 
-  function getAvailableSizes(product) {
-    if (!product || !product.inStock || STORE_CONFIG.ordersPaused) return [];
-    const oos = new Set(product.outOfStockSizes || []);
-    return (product.sizes || []).filter((sz) => !oos.has(sz));
-  }
-
-  function getDefaultColor(product) {
-    if (product && Array.isArray(product.colors) && product.colors.length > 0) {
-      return product.colors[0].name;
-    }
-    return (product && product.color) || "";
-  }
-
-  function getColorVariant(product, colorName) {
-    if (!product || !Array.isArray(product.colors) || product.colors.length === 0) {
-      return null;
-    }
-    return (
-      product.colors.find((c) => c.name === colorName) || product.colors[0]
-    );
-  }
-
-  function addToCart(productId, size, qty = 1, options = {}) {
-    const product = getProductById(productId);
-    if (!product) return false;
-
-    if (STORE_CONFIG.ordersPaused || !product.inStock) {
-      if (!options.silent) showToast("Orders are temporarily paused (Out of Stock).");
-      return false;
-    }
-
-    const available = getAvailableSizes(product);
-    if (available.length === 0) {
-      if (!options.silent) showToast(`${product.name} is currently out of stock.`);
-      return false;
-    }
-
-    const chosenSize = size || (available.includes("M") ? "M" : available[0]);
-    if (!available.includes(chosenSize)) {
-      if (!options.silent) showToast(`Size ${chosenSize} is out of stock.`);
-      return false;
-    }
-
-    const chosenColor = options.color || getDefaultColor(product);
-    const safeQty = Math.max(1, Math.min(10, Number(qty) || 1));
-    const cart = getCart();
-    const existing = cart.find(
-      (item) =>
-        item.id === product.id &&
-        item.size === chosenSize &&
-        (item.color || getDefaultColor(product)) === chosenColor
-    );
-
-    if (existing) {
-      existing.qty = Math.min(10, existing.qty + safeQty);
-    } else {
-      cart.push({ id: product.id, size: chosenSize, color: chosenColor, qty: safeQty });
-    }
-
-    saveCart(cart);
-
-    if (!options.silent) {
-      showToast(
-        `Added ${product.name} (${chosenColor}, ${chosenSize})`,
-        "cart.html",
-        "View Bag"
-      );
-    }
-    return true;
-  }
-
-  function updateCartQty(productId, size, color, delta) {
-    const cart = getCart();
-    const index = cart.findIndex((item) => {
-      const p = getProductById(item.id);
-      const itemColor = item.color || getDefaultColor(p);
-      return item.id === Number(productId) && item.size === size && itemColor === color;
-    });
-    if (index === -1) return;
-
-    cart[index].qty += delta;
-    if (cart[index].qty <= 0) {
-      cart.splice(index, 1);
-    } else if (cart[index].qty > 10) {
-      cart[index].qty = 10;
-    }
-
-    saveCart(cart);
-  }
-
-  function removeFromCart(productId, size, color) {
-    const cart = getCart().filter((item) => {
-      const p = getProductById(item.id);
-      const itemColor = item.color || getDefaultColor(p);
-      return !(item.id === Number(productId) && item.size === size && itemColor === color);
-    });
-    saveCart(cart);
-  }
-
-  function clearCart() {
-    saveCart([]);
-    saveCouponCode("");
-  }
-
-  function getCartTotals(cart = getCart()) {
+  function getBagTotals(bag = getBag()) {
     let subtotal = 0;
-    let itemCount = 0;
-
-    cart.forEach((item) => {
-      const product = getProductById(item.id);
-      if (!product) return;
-      subtotal += product.price * item.qty;
-      itemCount += item.qty;
+    let count = 0;
+    bag.forEach((item) => {
+      const p = getProductById(item.id);
+      if (!p) return;
+      subtotal += Number(p.price) * Number(item.qty);
+      count += Number(item.qty);
     });
-
-    const savedCode = getSavedCouponCode();
-    const couponResult = calculateCouponDiscount(subtotal, savedCode);
-    const discount = couponResult.valid ? couponResult.discount : 0;
+    const couponRes = calcCoupon(subtotal, getSavedCoupon());
+    const discount = couponRes.valid ? couponRes.discount : 0;
     const afterDiscount = Math.max(0, subtotal - discount);
-
     const shipping =
       subtotal === 0 || afterDiscount >= STORE_CONFIG.freeShippingThreshold
         ? 0
         : STORE_CONFIG.shippingCharge;
-
     return {
-      itemCount,
+      count,
       subtotal,
       discount,
-      appliedCoupon: couponResult.valid ? couponResult.coupon : null,
+      appliedCoupon: couponRes.valid ? couponRes.coupon : null,
       shipping,
       total: afterDiscount + shipping,
       remainingForFree: Math.max(0, STORE_CONFIG.freeShippingThreshold - afterDiscount),
     };
   }
 
-  function updateCartBadges() {
-    const { itemCount } = getCartTotals();
-    document.querySelectorAll("[data-cart-count]").forEach((el) => {
-      el.setAttribute("data-count", String(itemCount));
-      el.textContent = itemCount > 0 ? String(itemCount) : "";
-      el.setAttribute("aria-label", `${itemCount} items in bag`);
+  function addToBag(productId, size, colorName, qty = 1, openDrawerAfter = true) {
+    const p = getProductById(productId);
+    if (!p) return false;
+    const avail = getAvailableSizes(p);
+    if (avail.length === 0) {
+      showToast("Sold out");
+      return false;
+    }
+    const chosenSize = size && avail.includes(size) ? size : avail[0];
+    const colorObj = getColorByName(p, colorName);
+    const chosenColor = colorObj.name;
+    const addQty = Math.max(1, Math.min(10, Number(qty) || 1));
+
+    const bag = getBag();
+    const existing = bag.find(
+      (i) => Number(i.id) === Number(p.id) && i.size === chosenSize && i.color === chosenColor
+    );
+    if (existing) {
+      existing.qty = Math.min(10, Number(existing.qty) + addQty);
+    } else {
+      bag.push({ id: p.id, size: chosenSize, color: chosenColor, qty: addQty });
+    }
+    saveBag(bag);
+    if (openDrawerAfter) {
+      openBagDrawer();
+    } else {
+      showToast(`Added ${p.name} (${chosenSize})`);
+    }
+    return true;
+  }
+
+  function updateBagQty(id, size, color, delta) {
+    const bag = getBag();
+    const idx = bag.findIndex(
+      (i) => Number(i.id) === Number(id) && i.size === size && i.color === color
+    );
+    if (idx === -1) return;
+    bag[idx].qty = Number(bag[idx].qty) + delta;
+    if (bag[idx].qty <= 0) bag.splice(idx, 1);
+    else if (bag[idx].qty > 10) bag[idx].qty = 10;
+    saveBag(bag);
+  }
+
+  function removeBagItem(id, size, color) {
+    const bag = getBag().filter(
+      (i) => !(Number(i.id) === Number(id) && i.size === size && i.color === color)
+    );
+    saveBag(bag);
+  }
+
+  function updateBagCounts() {
+    const { count } = getBagTotals();
+    document.querySelectorAll("[data-bag-count]").forEach((el) => {
+      el.textContent = String(count);
     });
   }
 
   /* ------------------------------------------------------------------------
-     5. GLOBAL STORE INFO, HEADER, DRAWER & WHATSAPP BUTTON
+     3. GLOBAL CHROME: HEADER, DRAWERS, SEARCH & BAG
      ------------------------------------------------------------------------ */
-  function hydrateStoreConfig() {
+  let sharedBackdrop = null;
+  let mobileDrawer = null;
+  let searchOverlay = null;
+  let bagDrawer = null;
+  let bagCouponFeedback = { text: "", isError: false };
+
+  function ensureOverlays() {
+    if (!document.getElementById("cl-backdrop")) {
+      sharedBackdrop = document.createElement("div");
+      sharedBackdrop.id = "cl-backdrop";
+      sharedBackdrop.className = "backdrop";
+      document.body.appendChild(sharedBackdrop);
+      sharedBackdrop.addEventListener("click", closeAllOverlays);
+    } else {
+      sharedBackdrop = document.getElementById("cl-backdrop");
+    }
+
+    if (!document.getElementById("cl-mobile-drawer")) {
+      mobileDrawer = document.createElement("aside");
+      mobileDrawer.id = "cl-mobile-drawer";
+      mobileDrawer.className = "mobile-drawer";
+      mobileDrawer.setAttribute("aria-label", "Navigation menu");
+      mobileDrawer.setAttribute("aria-hidden", "true");
+      mobileDrawer.innerHTML = `
+        <div class="drawer-head">
+          <a class="brand-mark" href="index.html">CLOUTLESS<span class="null-glyph" aria-hidden="true">Ø</span></a>
+          <button type="button" class="drawer-close" data-close-overlay>close</button>
+        </div>
+        <nav class="mobile-drawer__links" aria-label="Mobile navigation">
+          <a href="shop.html">Shop</a>
+          <a href="archive.html">Archive</a>
+          <a href="about.html">About</a>
+          <a href="contact.html">Contact</a>
+          <a href="cart.html">Bag (<span data-bag-count>0</span>)</a>
+        </nav>
+        <div class="mobile-drawer__foot">
+          <a href="${escapeHtml(waUrl(STORE_CONFIG.defaultWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">WhatsApp · ${escapeHtml(STORE_CONFIG.displayPhone)}</a>
+          <a href="${escapeHtml(STORE_CONFIG.instagramUrl)}" target="_blank" rel="noopener noreferrer">Instagram · ${escapeHtml(STORE_CONFIG.instagramHandle)}</a>
+          <span>India / INR</span>
+        </div>
+      `;
+      document.body.appendChild(mobileDrawer);
+    } else {
+      mobileDrawer = document.getElementById("cl-mobile-drawer");
+    }
+
+    if (!document.getElementById("cl-search-overlay")) {
+      searchOverlay = document.createElement("div");
+      searchOverlay.id = "cl-search-overlay";
+      searchOverlay.className = "search-overlay";
+      searchOverlay.setAttribute("role", "dialog");
+      searchOverlay.setAttribute("aria-modal", "true");
+      searchOverlay.setAttribute("aria-label", "Search products");
+      searchOverlay.setAttribute("aria-hidden", "true");
+      searchOverlay.innerHTML = `
+        <div class="container search-overlay__inner">
+          <div class="search-bar">
+            <label for="cl-search-input" class="sr-only">Search Cloutless</label>
+            <input id="cl-search-input" class="search-input" type="search" placeholder="Search tees, hoodies, caps..." autocomplete="off" />
+            <button type="button" class="drawer-close" data-close-overlay>close</button>
+          </div>
+          <div id="cl-search-results" class="search-results"></div>
+        </div>
+      `;
+      document.body.appendChild(searchOverlay);
+
+      const input = document.getElementById("cl-search-input");
+      input.addEventListener("input", () => renderSearchResults(input.value));
+      renderSearchResults("");
+    } else {
+      searchOverlay = document.getElementById("cl-search-overlay");
+    }
+
+    if (!document.getElementById("cl-bag-drawer")) {
+      bagDrawer = document.createElement("aside");
+      bagDrawer.id = "cl-bag-drawer";
+      bagDrawer.className = "bag-drawer";
+      bagDrawer.setAttribute("role", "dialog");
+      bagDrawer.setAttribute("aria-modal", "true");
+      bagDrawer.setAttribute("aria-label", "Shopping bag");
+      bagDrawer.setAttribute("aria-hidden", "true");
+      document.body.appendChild(bagDrawer);
+      renderBagDrawer();
+    } else {
+      bagDrawer = document.getElementById("cl-bag-drawer");
+    }
+
+    document.querySelectorAll("[data-close-overlay]").forEach((btn) => {
+      if (btn.dataset.bound === "1") return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", closeAllOverlays);
+    });
+  }
+
+  function closeAllOverlays() {
+    [mobileDrawer, searchOverlay, bagDrawer].forEach((el) => {
+      if (el) {
+        el.classList.remove("is-open");
+        el.setAttribute("aria-hidden", "true");
+      }
+    });
+    if (sharedBackdrop) sharedBackdrop.classList.remove("is-open");
+    document.body.classList.remove("no-scroll");
+    document.querySelectorAll("[data-menu-open]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  }
+
+  function openMobileMenu() {
+    closeAllOverlays();
+    mobileDrawer.classList.add("is-open");
+    mobileDrawer.setAttribute("aria-hidden", "false");
+    sharedBackdrop.classList.add("is-open");
+    document.body.classList.add("no-scroll");
+    document.querySelectorAll("[data-menu-open]").forEach((b) => b.setAttribute("aria-expanded", "true"));
+  }
+
+  function openSearchOverlay() {
+    closeAllOverlays();
+    searchOverlay.classList.add("is-open");
+    searchOverlay.setAttribute("aria-hidden", "false");
+    sharedBackdrop.classList.add("is-open");
+    document.body.classList.add("no-scroll");
+    const input = document.getElementById("cl-search-input");
+    if (input) setTimeout(() => input.focus(), 80);
+  }
+
+  function openBagDrawer() {
+    closeAllOverlays();
+    renderBagDrawer();
+    bagDrawer.classList.add("is-open");
+    bagDrawer.setAttribute("aria-hidden", "false");
+    sharedBackdrop.classList.add("is-open");
+    document.body.classList.add("no-scroll");
+  }
+
+  function renderSearchResults(query) {
+    const out = document.getElementById("cl-search-results");
+    if (!out) return;
+    const q = String(query || "").trim().toLowerCase();
+
+    if (PRODUCTS.length === 0) {
+      out.innerHTML = `<p class="search-empty">New collection is currently in production. Check back soon or follow <a href="${escapeHtml(
+        STORE_CONFIG.instagramUrl
+      )}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">${escapeHtml(
+        STORE_CONFIG.instagramHandle
+      )}</a>.</p>`;
+      return;
+    }
+
+    const matches = q
+      ? PRODUCTS.filter((p) => {
+          const hay = [
+            p.name,
+            p.sku,
+            p.category,
+            p.gsm,
+            p.fit,
+            p.material,
+            (p.colors || []).map((c) => c.name).join(" "),
+          ]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(q);
+        })
+      : PRODUCTS.slice(0, 4);
+
+    if (matches.length === 0) {
+      out.innerHTML = `<p class="search-empty">No pieces matched "${escapeHtml(query)}".</p>`;
+      return;
+    }
+
+    out.innerHTML = `<div class="product-grid">${matches.map(renderProductCard).join("")}</div>`;
+    bindProductCardEvents(out);
+  }
+
+  function renderBagDrawer() {
+    if (!bagDrawer) return;
+    const bag = getBag();
+    const totals = getBagTotals(bag);
+    const pct = Math.min(
+      100,
+      Math.round(((totals.subtotal - totals.discount) / STORE_CONFIG.freeShippingThreshold) * 100)
+    );
+
+    const itemsHtml =
+      bag.length === 0
+        ? `
+          <div class="bag-empty">
+            <p>${
+              PRODUCTS.length === 0
+                ? "Your bag is empty. New pieces will be available to shop here soon."
+                : "Your bag is currently empty."
+            }</p>
+            <a class="btn btn--outline btn--sm" href="shop.html">view collection</a>
+          </div>
+        `
+        : bag
+            .map((item) => {
+              const p = getProductById(item.id);
+              if (!p) return "";
+              const c = getColorByName(p, item.color);
+              const imgs = getColorImages(c);
+              const thumb = imgs[0] || "";
+              return `
+                <div class="bag-item">
+                  <a class="bag-item__img-wrap" href="product.html?id=${p.id}">
+                    ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.name)}" width="76" height="101" loading="lazy" />` : ""}
+                  </a>
+                  <div>
+                    <div class="bag-item__top">
+                      <a class="bag-item__title" href="product.html?id=${p.id}">${escapeHtml(p.name)}</a>
+                      <span class="bag-item__price">${formatINR(p.price * item.qty)}</span>
+                    </div>
+                    <div class="bag-item__meta">${escapeHtml(c.name)} / ${escapeHtml(item.size)}</div>
+                    <div class="bag-item__actions">
+                      <div class="qty-box">
+                        <button type="button" data-bag-dec="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(c.name)}" aria-label="Decrease quantity">−</button>
+                        <span>${item.qty}</span>
+                        <button type="button" data-bag-inc="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(c.name)}" aria-label="Increase quantity">+</button>
+                      </div>
+                      <button type="button" class="remove-link" data-bag-remove="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(c.name)}">remove</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+    const couponBlock =
+      bag.length > 0 && hasCoupons()
+        ? `
+          <form class="coupon-row" id="drawer-coupon-form">
+            <input type="text" id="drawer-coupon-input" placeholder="Coupon code" value="${escapeHtml(
+              totals.appliedCoupon ? totals.appliedCoupon.code : ""
+            )}" ${totals.appliedCoupon ? "readonly" : ""} />
+            <button type="submit" class="btn btn--hairline btn--sm">${totals.appliedCoupon ? "remove" : "apply"}</button>
+          </form>
+          ${
+            bagCouponFeedback.text
+              ? `<p class="coupon-msg ${bagCouponFeedback.isError ? "is-error" : ""}">${escapeHtml(bagCouponFeedback.text)}</p>`
+              : ""
+          }
+        `
+        : "";
+
+    bagDrawer.innerHTML = `
+      <div class="bag-drawer__head">
+        <span class="micro-label">Bag (${totals.count})</span>
+        <button type="button" class="drawer-close" data-close-overlay>close</button>
+      </div>
+      <div class="bag-shipping">
+        <p class="bag-shipping__text">${
+          totals.remainingForFree === 0 && totals.count > 0
+            ? "Free shipping unlocked."
+            : `Add ${formatINR(totals.remainingForFree)} more for free shipping across India.`
+        }</p>
+        <div class="bag-shipping__track"><div class="bag-shipping__fill" style="width:${Math.max(0, pct)}%;"></div></div>
+      </div>
+      <div class="bag-drawer__body">${itemsHtml}</div>
+      ${
+        bag.length > 0
+          ? `
+            <div class="bag-drawer__foot">
+              ${couponBlock}
+              <div class="summary-row"><span>Subtotal</span><span>${formatINR(totals.subtotal)}</span></div>
+              ${
+                totals.discount > 0
+                  ? `<div class="summary-row"><span>Discount</span><span>−${formatINR(totals.discount)}</span></div>`
+                  : ""
+              }
+              <div class="summary-row"><span>Shipping</span><span>${totals.shipping === 0 ? "Free" : formatINR(totals.shipping)}</span></div>
+              <div class="summary-row summary-row--total"><span>Total</span><span>${formatINR(totals.total)}</span></div>
+              <a class="btn btn--full" href="cart.html">checkout</a>
+            </div>
+          `
+          : ""
+      }
+    `;
+
+    bagDrawer.querySelector("[data-close-overlay]").addEventListener("click", closeAllOverlays);
+    bagDrawer.querySelectorAll("[data-bag-dec]").forEach((b) =>
+      b.addEventListener("click", () => updateBagQty(b.dataset.bagDec, b.dataset.size, b.dataset.color, -1))
+    );
+    bagDrawer.querySelectorAll("[data-bag-inc]").forEach((b) =>
+      b.addEventListener("click", () => updateBagQty(b.dataset.bagInc, b.dataset.size, b.dataset.color, 1))
+    );
+    bagDrawer.querySelectorAll("[data-bag-remove]").forEach((b) =>
+      b.addEventListener("click", () => removeBagItem(b.dataset.bagRemove, b.dataset.size, b.dataset.color))
+    );
+
+    const cForm = document.getElementById("drawer-coupon-form");
+    if (cForm) {
+      cForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (totals.appliedCoupon) {
+          saveCoupon("");
+          bagCouponFeedback = { text: "Coupon removed.", isError: false };
+        } else {
+          const val = (document.getElementById("drawer-coupon-input").value || "").trim().toUpperCase();
+          const res = calcCoupon(totals.subtotal, val);
+          if (res.valid) {
+            saveCoupon(res.coupon.code);
+            bagCouponFeedback = { text: res.message, isError: false };
+          } else {
+            bagCouponFeedback = { text: res.message, isError: true };
+          }
+        }
+        renderBagDrawer();
+      });
+    }
+  }
+
+  function initHeaderChrome() {
     document.querySelectorAll("[data-announcement]").forEach((el) => {
       el.textContent = STORE_CONFIG.announcement;
     });
-
     document.querySelectorAll("[data-wa-link]").forEach((el) => {
-      const customMsg =
-        el.getAttribute("data-wa-message") ||
-        STORE_CONFIG.vipWhatsAppMessage ||
-        `Hi ${STORE_CONFIG.brandName}! I have a question about DROP 001.`;
-      el.setAttribute("href", buildWhatsAppUrl(customMsg));
+      const msg = el.getAttribute("data-wa-msg") || STORE_CONFIG.defaultWhatsAppMessage;
+      el.setAttribute("href", waUrl(msg));
       el.setAttribute("target", "_blank");
       el.setAttribute("rel", "noopener noreferrer");
-    });
-
-    document.querySelectorAll("[data-phone-text]").forEach((el) => {
-      el.textContent = STORE_CONFIG.displayPhone;
-    });
-    document.querySelectorAll("[data-phone-link]").forEach((el) => {
-      el.setAttribute("href", `tel:${STORE_CONFIG.displayPhone.replace(/\s+/g, "")}`);
-    });
-    document.querySelectorAll("[data-email-text]").forEach((el) => {
-      el.textContent = STORE_CONFIG.email;
-    });
-    document.querySelectorAll("[data-email-link]").forEach((el) => {
-      el.setAttribute("href", `mailto:${STORE_CONFIG.email}`);
-    });
-    document.querySelectorAll("[data-ig-handle]").forEach((el) => {
-      el.textContent = STORE_CONFIG.instagramHandle;
     });
     document.querySelectorAll("[data-ig-link]").forEach((el) => {
       el.setAttribute("href", STORE_CONFIG.instagramUrl);
       el.setAttribute("target", "_blank");
       el.setAttribute("rel", "noopener noreferrer");
     });
-    document.querySelectorAll("[data-address-text]").forEach((el) => {
-      el.textContent = STORE_CONFIG.studioDispatch;
+    document.querySelectorAll("[data-email-link]").forEach((el) => {
+      el.setAttribute("href", `mailto:${STORE_CONFIG.email}`);
     });
-    document.querySelectorAll("[data-domain-text]").forEach((el) => {
-      el.textContent = STORE_CONFIG.displayDomain;
+    document.querySelectorAll("[data-phone-link]").forEach((el) => {
+      el.setAttribute("href", `tel:${STORE_CONFIG.displayPhone.replace(/\s+/g, "")}`);
     });
     document.querySelectorAll("[data-year]").forEach((el) => {
-      el.textContent = String(new Date().getFullYear());
+      el.textContent = "2027";
     });
-  }
 
-  function highlightActiveNav() {
-    const path = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-    document.querySelectorAll(".desktop-nav a, .drawer-links a").forEach((link) => {
-      const href = (link.getAttribute("href") || "").toLowerCase();
-      if (href === path || (path === "" && href === "index.html")) {
-        link.classList.add("is-active");
-        link.setAttribute("aria-current", "page");
+    const page = window.location.pathname.split("/").pop() || "index.html";
+    document.querySelectorAll(".nav-link[href]").forEach((link) => {
+      if (link.getAttribute("href") === page) link.classList.add("is-active");
+    });
+
+    ensureOverlays();
+    updateBagCounts();
+
+    document.querySelectorAll("[data-menu-open]").forEach((btn) => {
+      btn.addEventListener("click", openMobileMenu);
+    });
+    document.querySelectorAll("[data-search-open]").forEach((btn) => {
+      btn.addEventListener("click", openSearchOverlay);
+    });
+    document.querySelectorAll("[data-bag-open]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        if (page === "cart.html") return;
+        e.preventDefault();
+        openBagDrawer();
+      });
+    });
+
+    // Transparent-to-solid header on homepage hero scroll
+    const header = document.querySelector(".site-header");
+    if (document.body.classList.contains("has-hero") && header) {
+      function onScroll() {
+        header.classList.toggle("is-scrolled", window.scrollY > 36);
       }
-    });
-  }
-
-  function initMobileDrawer() {
-    const openBtn = document.querySelector("[data-menu-open]");
-    const closeBtn = document.querySelector("[data-menu-close]");
-    const drawer = document.getElementById("mobile-drawer");
-    const backdrop = document.getElementById("drawer-backdrop");
-    if (!openBtn || !drawer || !backdrop) return;
-
-    function openDrawer() {
-      drawer.classList.add("is-open");
-      backdrop.classList.add("is-open");
-      drawer.setAttribute("aria-hidden", "false");
-      openBtn.setAttribute("aria-expanded", "true");
-      document.body.classList.add("no-scroll");
-      if (closeBtn) closeBtn.focus();
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
     }
-
-    function closeDrawer() {
-      drawer.classList.remove("is-open");
-      backdrop.classList.remove("is-open");
-      drawer.setAttribute("aria-hidden", "true");
-      openBtn.setAttribute("aria-expanded", "false");
-      document.body.classList.remove("no-scroll");
-    }
-
-    openBtn.addEventListener("click", openDrawer);
-    if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
-    backdrop.addEventListener("click", closeDrawer);
-    drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeDrawer));
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && drawer.classList.contains("is-open")) {
-        closeDrawer();
+      if (e.key === "Escape") {
+        closeAllOverlays();
+        closeSizeModal();
       }
     });
   }
 
   /* ------------------------------------------------------------------------
-     6. REUSABLE PRODUCT CARD TEMPLATE
+     4. PRODUCT CARD & EMPTY GALLERY PLACEHOLDERS
      ------------------------------------------------------------------------ */
+  function renderEmptyFrames(message) {
+    return `
+      <div class="placeholder-grid" aria-label="Upcoming release placeholders">
+        ${["01", "02", "03", "04"]
+          .map(
+            (num) => `
+              <div class="placeholder-frame">
+                <span class="placeholder-frame__idx">${num}</span>
+                <span class="placeholder-frame__lbl">in production</span>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="empty-note">
+        <p>${message}</p>
+        <a class="btn btn--hairline btn--sm" href="${escapeHtml(
+          waUrl(STORE_CONFIG.defaultWhatsAppMessage)
+        )}" target="_blank" rel="noopener noreferrer">notify on whatsapp</a>
+      </div>
+    `;
+  }
+
   function renderProductCard(product) {
-    const isPaused = Boolean(STORE_CONFIG.ordersPaused);
-    const availableSizes = getAvailableSizes(product);
-    const isOos = isPaused || !product.inStock || availableSizes.length === 0;
-    const discount = getDiscountPercent(product.price, product.compareAtPrice);
-    const badgeText = isOos ? "Out of Stock" : product.badge;
-    const isAccentBadge = !isOos && ["Bestseller", "Limited", "New"].includes(product.badge);
+    const primaryColor = getPrimaryColor(product);
+    const imgs = getColorImages(primaryColor);
+    const img1 = imgs[0] || "";
+    const img2 = imgs[1] || "";
+    const avail = getAvailableSizes(product);
+    const isSoldOut = product.inStock === false || avail.length === 0;
+    const oos = new Set(product.outOfStockSizes || []);
+    const tagText = isSoldOut ? "SOLD OUT" : product.badge || "";
+    const isAlertTag = tagText === "SOLD OUT" || tagText === "LOW STOCK";
+    const metaLine = [primaryColor.name, product.gsm].filter(Boolean).join(" · ");
+
+    const swatchesHtml =
+      Array.isArray(product.colors) && product.colors.length > 1
+        ? `<div class="swatch-row" aria-label="${product.colors.length} colorways">
+            ${product.colors
+              .map(
+                (c, i) =>
+                  `<span class="swatch swatch--sm ${i === 0 ? "is-active" : ""}" style="background:${escapeHtml(c.hex)};" title="${escapeHtml(c.name)}"></span>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
+    const sizesStrip =
+      !isSoldOut && Array.isArray(product.sizes) && product.sizes.length > 0
+        ? `<div class="product-card__sizes" aria-label="Quick add size">
+            ${product.sizes
+              .map((sz) => {
+                const szOos = oos.has(sz);
+                return `<button type="button" class="card-size-btn ${szOos ? "is-oos" : ""}" data-quick-add="${product.id}" data-size="${escapeHtml(sz)}" data-color="${escapeHtml(primaryColor.name)}" ${szOos ? "disabled" : ""}>${escapeHtml(sz)}</button>`;
+              })
+              .join("")}
+          </div>`
+        : "";
 
     return `
-      <article class="product-card ${isOos ? "product-card--oos" : ""}">
-        <a class="product-card__media" href="product.html?id=${product.id}">
-          ${
-            badgeText
-              ? `<span class="product-badge ${isOos ? "product-badge--oos" : isAccentBadge ? "product-badge--accent" : ""}">${escapeHtml(badgeText)}</span>`
-              : ""
-          }
-          <img
-            src="${escapeHtml(product.image)}"
-            alt="${escapeHtml(product.alt)}"
-            loading="lazy"
-            decoding="async"
-            width="682"
-            height="875"
-          />
-        </a>
-        <div class="product-card__body">
-          <div class="product-card__meta">${escapeHtml(product.color)} • ${escapeHtml(product.categoryLabel)}</div>
-          <h3 class="product-card__title">
-            <a href="product.html?id=${product.id}">${escapeHtml(product.name)}</a>
-          </h3>
-          <div class="price-row">
-            <span class="price-current">${formatINR(product.price)}</span>
-            ${
-              product.compareAtPrice
-                ? `<span class="price-compare">${formatINR(product.compareAtPrice)}</span>`
-                : ""
-            }
-            ${discount > 0 ? `<span class="price-off">${discount}% OFF</span>` : ""}
+      <article class="product-card">
+        <div class="product-card__media">
+          ${tagText ? `<span class="product-card__tag ${isAlertTag ? "product-card__tag--alert" : ""}">${escapeHtml(tagText)}</span>` : ""}
+          <a href="product.html?id=${product.id}" aria-label="${escapeHtml(product.name)}" style="display:block;width:100%;height:100%;">
+            ${img1 ? `<img class="product-card__img" src="${escapeHtml(img1)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" width="600" height="800" />` : ""}
+            ${img2 ? `<img class="product-card__img product-card__img--hover" src="${escapeHtml(img2)}" alt="${escapeHtml(product.name)} alternate view" loading="lazy" decoding="async" width="600" height="800" />` : ""}
+          </a>
+          ${sizesStrip}
+        </div>
+        <div class="product-card__meta">
+          <div class="product-card__row">
+            <a class="product-card__title" href="product.html?id=${product.id}">${escapeHtml(product.name)}</a>
+            <span class="product-card__price">
+              ${product.compareAtPrice && product.compareAtPrice > product.price ? `<span class="product-card__compare">${formatINR(product.compareAtPrice)}</span>` : ""}
+              ${formatINR(product.price)}
+            </span>
           </div>
-          <div style="font-size: 11.5px; color: var(--text-dim);">
-            ${escapeHtml(product.sizePriceNote || "Same price for all sizes")}
-          </div>
-          ${
-            Array.isArray(product.colors) && product.colors.length > 1
-              ? `
-                <div class="card-swatches" aria-label="${product.colors.length} color options">
-                  ${product.colors
-                    .map(
-                      (c) =>
-                        `<span class="card-swatch-dot" style="background: ${escapeHtml(c.hex)};" title="${escapeHtml(c.name)}"></span>`
-                    )
-                    .join("")}
-                  <span class="card-swatch-more">${product.colors.length} colors</span>
-                </div>
-              `
-              : ""
-          }
-          <div class="product-card__actions">
-            ${
-              isOos
-                ? `<a class="btn btn--outline btn--sm btn--full" href="product.html?id=${product.id}">Out of Stock • View</a>`
-                : `<button type="button" class="btn btn--outline btn--sm btn--full" data-quick-add="${product.id}">Add to Bag</button>`
-            }
-          </div>
+          ${metaLine ? `<div class="product-card__sub">${escapeHtml(metaLine)}</div>` : ""}
+          ${swatchesHtml}
         </div>
       </article>
     `;
   }
 
-  function bindQuickAddButtons(root = document) {
+  function bindProductCardEvents(root) {
     root.querySelectorAll("[data-quick-add]").forEach((btn) => {
-      if (btn.dataset.bound === "true") return;
-      btn.dataset.bound = "true";
-      btn.addEventListener("click", () => {
-        const id = Number(btn.getAttribute("data-quick-add"));
-        const product = getProductById(id);
-        if (!product) return;
-        const available = getAvailableSizes(product);
-        if (available.length === 0) {
-          showToast(`${product.name} is currently out of stock.`);
-          return;
-        }
-        const defaultSize = available.includes("M") ? "M" : available[0];
-        addToCart(id, defaultSize, 1);
+      if (btn.dataset.bound === "1") return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        addToBag(btn.dataset.quickAdd, btn.dataset.size, btn.dataset.color, 1, true);
       });
     });
   }
 
   /* ------------------------------------------------------------------------
-     7. ACCORDIONS (FAQs + Product Details)
+     5. HOMEPAGE
      ------------------------------------------------------------------------ */
-  function initAccordions(root = document) {
-    root.querySelectorAll(".accordion-trigger").forEach((trigger) => {
-      if (trigger.dataset.bound === "true") return;
-      trigger.dataset.bound = "true";
-      trigger.addEventListener("click", () => {
-        const item = trigger.closest(".accordion-item");
-        if (!item) return;
-        const isOpen = item.classList.toggle("is-open");
-        trigger.setAttribute("aria-expanded", String(isOpen));
-      });
-    });
-  }
-
-  function renderFaqs(targetId, limit) {
-    const container = document.getElementById(targetId);
-    if (!container || typeof FAQS === "undefined") return;
-    const list = typeof limit === "number" ? FAQS.slice(0, limit) : FAQS;
-
-    container.innerHTML = list
-      .map(
-        (faq, idx) => `
-          <div class="accordion-item ${idx === 0 ? "is-open" : ""}">
-            <button
-              type="button"
-              class="accordion-trigger"
-              aria-expanded="${idx === 0 ? "true" : "false"}"
-            >
-              <span>${escapeHtml(faq.q)}</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-panel">
-              <p>${escapeHtml(faq.a)}</p>
-            </div>
-          </div>
-        `
-      )
-      .join("");
-    initAccordions(container);
-  }
-
-  /* ------------------------------------------------------------------------
-     7B. DROP 001 VAULT / COMING SOON RENDERER (shown while PRODUCTS is empty)
-     ------------------------------------------------------------------------ */
-  function renderDropVaultCards() {
-    if (typeof DROP_CATEGORIES === "undefined") return "";
-    return DROP_CATEGORIES.map(
-      (cat) => `
-        <article class="vault-card">
-          <div class="vault-card__top">
-            <span class="vault-tag"><span class="status-pulse"></span>Soon</span>
-            <svg class="vault-lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <rect x="4" y="11" width="16" height="10" rx="1"/>
-              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-            </svg>
-          </div>
-          <div class="vault-card__body">
-            <h3>${escapeHtml(cat.label)}</h3>
-            <p>${escapeHtml(cat.note)}</p>
-          </div>
-        </article>
-      `
-    ).join("");
-  }
-
-  function renderComingSoonBanner(headline = "DROP 001 LOADING") {
-    const waVip = buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage);
-    return `
-      <div class="drop-banner">
-        <div class="drop-banner__code"><span class="status-pulse"></span>First Limited Batch • Coming Soon</div>
-        <h2 class="drop-banner__title">${escapeHtml(headline)}</h2>
-        <p class="drop-banner__copy">
-          Zero demo filler. Real pieces are being finalized right now — T-shirts, oversized tees, hoodies, and caps. Join the early-access list and get the link before it goes public.
-        </p>
-        <div class="drop-banner__actions">
-          <a class="btn btn--whatsapp" href="${escapeHtml(waVip)}" target="_blank" rel="noopener noreferrer">Join VIP List on WhatsApp</a>
-          <a class="btn btn--outline" href="index.html#drop-waitlist">Notify Me by Email</a>
-        </div>
-      </div>
-    `;
-  }
-
-  /* ------------------------------------------------------------------------
-     8. HOME PAGE INIT
-     ------------------------------------------------------------------------ */
-  function initHomePage() {
-    const liveGrid = document.getElementById("home-products-grid");
-    if (liveGrid && PRODUCTS.length > 0) {
-      liveGrid.innerHTML = PRODUCTS.map(renderProductCard).join("");
-      bindQuickAddButtons(liveGrid);
-    }
-
-    const pauseSlot = document.getElementById("home-pause-banner");
-    if (pauseSlot && STORE_CONFIG.ordersPaused) {
-      pauseSlot.innerHTML = `
-        <div class="pause-banner" role="note">
-          <div>
-            <strong>${escapeHtml(STORE_CONFIG.pauseTitle)}</strong>
-            <p>${escapeHtml(STORE_CONFIG.pauseMessage)}</p>
-          </div>
-          <a class="btn btn--whatsapp btn--sm" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Notify Me on WhatsApp</a>
-        </div>
-      `;
-    }
-
-    const vaultGrid = document.getElementById("drop-vault-grid");
-    if (vaultGrid) {
-      if (PRODUCTS.length > 0) {
-        vaultGrid.className = "product-grid";
-        vaultGrid.innerHTML = PRODUCTS.map(renderProductCard).join("");
-        bindQuickAddButtons(vaultGrid);
-      } else {
-        vaultGrid.innerHTML = renderDropVaultCards();
-      }
-    }
-
-    const featuredGrid = document.getElementById("featured-products");
-    if (featuredGrid) {
-      const featured = PRODUCTS.filter((p) => p.featured).slice(0, 4);
-      if (featured.length > 0) {
-        featuredGrid.innerHTML = featured.map(renderProductCard).join("");
-        bindQuickAddButtons(featuredGrid);
-      } else {
-        featuredGrid.className = "";
-        featuredGrid.innerHTML = renderDropVaultCards();
-      }
-    }
-
-    const reviewsGrid = document.getElementById("reviews-grid");
-    if (reviewsGrid && typeof REVIEWS !== "undefined" && REVIEWS.length > 0) {
-      reviewsGrid.innerHTML = REVIEWS.map(
-        (rev) => `
-          <article class="review-card">
-            <div class="stars" aria-label="${rev.rating} out of 5 stars">${starsText(rev.rating)}</div>
-            <p class="review-quote">“${escapeHtml(rev.quote)}”</p>
-            <div class="review-author">
-              <strong>${escapeHtml(rev.name)}</strong>
-              <span>${escapeHtml(rev.city)} • ${escapeHtml(rev.product)}</span>
-            </div>
-          </article>
-        `
-      ).join("");
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     9. SHOP PAGE (Filters when live, DROP 001 Vault when pre-launch)
-     ------------------------------------------------------------------------ */
-  function initShopPage() {
-    const grid = document.getElementById("shop-grid");
-    if (!grid) return;
-
-    const filterBar = document.querySelector(".filter-bar");
-    const filterBtns = document.querySelectorAll("[data-filter]");
-    const sortSelect = document.getElementById("shop-sort");
-    const countEl = document.getElementById("shop-count");
-
+  function initHome() {
+    const slot = document.getElementById("home-latest-slot");
+    if (!slot) return;
     if (PRODUCTS.length === 0) {
-      if (filterBar) filterBar.style.display = "none";
-      grid.className = "";
-      grid.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:28px;">
-          ${renderComingSoonBanner("DROP 001 SOON")}
-          <div class="vault-grid">${renderDropVaultCards()}</div>
-        </div>
-      `;
+      slot.innerHTML = renderEmptyFrames(
+        `New collection in production. Follow <a class="inline-link" href="${escapeHtml(
+          STORE_CONFIG.instagramUrl
+        )}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+          STORE_CONFIG.instagramHandle
+        )}</a> or join updates on WhatsApp.`
+      );
       return;
     }
+    const items = PRODUCTS.filter((p) => p.featured).slice(0, 4);
+    const list = items.length ? items : PRODUCTS.slice(0, 4);
+    slot.innerHTML = `<div class="product-grid">${list.map(renderProductCard).join("")}</div>`;
+    bindProductCardEvents(slot);
+  }
 
-    const allowedFilters = ["all", "oversized-tees", "hoodies", "caps"];
+  /* ------------------------------------------------------------------------
+     6. SHOP PAGE (Filters + VIEW 2 | 4 density + Sort)
+     ------------------------------------------------------------------------ */
+  function initShop() {
+    const slot = document.getElementById("shop-grid-slot");
+    if (!slot) return;
+
     const params = new URLSearchParams(window.location.search);
-    let activeFilter = params.get("category") || "all";
-    if (!allowedFilters.includes(activeFilter)) {
-      activeFilter = "all";
+    let activeCat = (params.get("category") || "all").toLowerCase();
+    let density = "4";
+    try {
+      const saved = localStorage.getItem(DENSITY_KEY);
+      if (saved === "2" || saved === "4") density = saved;
+    } catch {
+      // ignore
     }
 
-    const shopPauseSlot = document.getElementById("shop-pause-banner");
-    if (shopPauseSlot && STORE_CONFIG.ordersPaused) {
-      shopPauseSlot.innerHTML = `
-        <div class="pause-banner" role="note">
-          <div>
-            <strong>${escapeHtml(STORE_CONFIG.pauseTitle)}</strong>
-            <p>${escapeHtml(STORE_CONFIG.pauseMessage)}</p>
-          </div>
-          <a class="btn btn--whatsapp btn--sm" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Notify Me on WhatsApp</a>
-        </div>
-      `;
-    }
+    const sortSel = document.getElementById("shop-sort");
+    const countEl = document.getElementById("shop-count");
+    const filterTabs = document.querySelectorAll("[data-filter]");
+    const densityBtns = document.querySelectorAll("[data-density]");
 
     function render() {
-      let list = PRODUCTS.slice();
-      if (activeFilter !== "all") {
-        list = list.filter((p) => p.category === activeFilter);
-      }
-
-      const sortBy = sortSelect ? sortSelect.value : "featured";
-      if (sortBy === "price-asc") {
-        list.sort((a, b) => a.price - b.price);
-      } else if (sortBy === "price-desc") {
-        list.sort((a, b) => b.price - a.price);
-      } else {
-        list.sort((a, b) => Number(b.featured) - Number(a.featured) || a.id - b.id);
-      }
-
-      grid.innerHTML = list.map(renderProductCard).join("");
-      bindQuickAddButtons(grid);
-
-      if (countEl) {
-        countEl.textContent = `Showing ${list.length} ${list.length === 1 ? "piece" : "pieces"}`;
-      }
-
-      filterBtns.forEach((btn) => {
-        const isActive = btn.getAttribute("data-filter") === activeFilter;
-        btn.classList.toggle("is-active", isActive);
-        btn.setAttribute("aria-pressed", String(isActive));
+      filterTabs.forEach((t) => {
+        const active = t.getAttribute("data-filter") === activeCat;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-pressed", String(active));
       });
+      densityBtns.forEach((b) => {
+        const active = b.getAttribute("data-density") === density;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+
+      if (PRODUCTS.length === 0) {
+        if (countEl) countEl.textContent = "0 items";
+        slot.innerHTML = renderEmptyFrames(
+          `New collection in production. Follow <a class="inline-link" href="${escapeHtml(
+            STORE_CONFIG.instagramUrl
+          )}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+            STORE_CONFIG.instagramHandle
+          )}</a> or message us on WhatsApp for release updates.`
+        );
+        return;
+      }
+
+      let list = PRODUCTS.slice();
+      if (activeCat !== "all") {
+        list = list.filter((p) => String(p.category || "").toLowerCase() === activeCat);
+      }
+
+      const sortVal = sortSel ? sortSel.value : "featured";
+      if (sortVal === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (sortVal === "price-desc") list.sort((a, b) => b.price - a.price);
+      else list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || a.id - b.id);
+
+      if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? "item" : "items"}`;
+
+      if (list.length === 0) {
+        slot.innerHTML = `
+          <div class="empty-note" style="border-top:0;padding-top:12px;">
+            <p>No pieces in this category yet.</p>
+            <button type="button" class="btn btn--hairline btn--sm" id="reset-filters-btn">reset filters</button>
+          </div>
+        `;
+        document.getElementById("reset-filters-btn").addEventListener("click", () => {
+          activeCat = "all";
+          render();
+        });
+        return;
+      }
+
+      slot.innerHTML = `<div class="product-grid ${density === "2" ? "product-grid--cols-2" : ""}">${list
+        .map(renderProductCard)
+        .join("")}</div>`;
+      bindProductCardEvents(slot);
     }
 
-    filterBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeFilter = btn.getAttribute("data-filter") || "all";
+    filterTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activeCat = tab.getAttribute("data-filter") || "all";
         render();
       });
     });
 
-    if (sortSelect) {
-      sortSelect.addEventListener("change", render);
-    }
+    densityBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        density = btn.getAttribute("data-density") === "2" ? "2" : "4";
+        try {
+          localStorage.setItem(DENSITY_KEY, density);
+        } catch {
+          // ignore
+        }
+        render();
+      });
+    });
 
+    if (sortSel) sortSel.addEventListener("change", render);
     render();
   }
 
   /* ------------------------------------------------------------------------
-     10. SIZE CHART MODAL
+     7. SIZE GUIDE MODAL
      ------------------------------------------------------------------------ */
-  function renderSizeChartContent(sizeChartKey) {
-    if (!sizeChartKey || typeof SIZE_CHARTS === "undefined" || !SIZE_CHARTS[sizeChartKey]) {
-      return `<p style="color: var(--text-muted); font-size: 14px;">This piece is adjustable free size (one size fits most).</p>`;
-    }
-    const chart = SIZE_CHARTS[sizeChartKey];
-    const headHtml = chart.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
-    const bodyHtml = chart.rows
-      .map((r) => `<tr>${r.map((cell, i) => `<td>${i === 0 ? `<strong>${escapeHtml(cell)}</strong>` : `${escapeHtml(cell)}"`}</td>`).join("")}</tr>`)
-      .join("");
-    return `
-      <p style="color: var(--text-muted); font-size: 14px;">${escapeHtml(chart.note)}</p>
-      <table class="size-table">
-        <thead><tr>${headHtml}</tr></thead>
-        <tbody>${bodyHtml}</tbody>
-      </table>
-      ${
-        chart.image
-          ? `<img class="size-chart-img" src="${escapeHtml(chart.image)}" alt="${escapeHtml(chart.imageAlt || chart.title)}" loading="lazy" decoding="async" width="1000" height="1290" />`
-          : ""
-      }
-      <div class="policy-callout" style="margin-top: 14px;">
-        <strong>Important:</strong> There is <strong>no return or exchange policy</strong>. Please check these measurements carefully before buying, or WhatsApp us at ${escapeHtml(STORE_CONFIG.displayPhone)} for sizing help.
-      </div>
-    `;
-  }
-
-  function openSizeChart(sizeChartKey) {
-    let modal = document.getElementById("size-chart-modal");
+  function openSizeModal(chartKey) {
+    const chart = chartKey && SIZE_CHARTS[chartKey];
+    let modal = document.getElementById("cl-size-modal");
     if (!modal) {
       modal = document.createElement("div");
-      modal.id = "size-chart-modal";
+      modal.id = "cl-size-modal";
       modal.className = "modal-overlay";
       modal.setAttribute("role", "dialog");
       modal.setAttribute("aria-modal", "true");
-      modal.setAttribute("aria-labelledby", "size-modal-title");
+      modal.setAttribute("aria-label", "Size guide");
       document.body.appendChild(modal);
-
       modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeSizeChart();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && modal.classList.contains("is-open")) {
-          closeSizeChart();
-        }
+        if (e.target === modal) closeSizeModal();
       });
     }
 
-    const chart = (typeof SIZE_CHARTS !== "undefined" && SIZE_CHARTS[sizeChartKey]) || null;
+    let bodyHtml = `<p style="font-size:12px;color:var(--muted);">Measurements for this piece will be added with the release. Message <a href="${escapeHtml(
+      waUrl("Hi Cloutless, I need sizing help.")
+    )}" target="_blank" rel="noopener noreferrer" style="color:var(--ink);text-decoration:underline;">WhatsApp</a> for sizing help.</p>`;
+
+    if (chart) {
+      const ths = (chart.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+      const trs = (chart.rows || [])
+        .map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+        .join("");
+      bodyHtml = `
+        ${chart.note ? `<p style="font-size:12px;color:var(--muted);margin-bottom:12px;">${escapeHtml(chart.note)}</p>` : ""}
+        ${ths ? `<table class="size-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>` : ""}
+        ${chart.image ? `<img class="size-chart-img" src="${escapeHtml(chart.image)}" alt="${escapeHtml(chart.title)}" loading="lazy" />` : ""}
+      `;
+    }
+
     modal.innerHTML = `
-      <div class="modal-dialog">
+      <div class="modal-box">
         <div class="modal-head">
-          <h2 id="size-modal-title">${escapeHtml(chart ? chart.title : "Size Chart")}</h2>
-          <button type="button" class="icon-btn" data-close-modal aria-label="Close size chart">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 6 6 18M6 6l12 12"/>
-            </svg>
-          </button>
+          <h2>${escapeHtml(chart ? chart.title : "Size Guide")}</h2>
+          <button type="button" class="drawer-close" id="cl-size-close">close</button>
         </div>
-        ${renderSizeChartContent(sizeChartKey)}
+        ${bodyHtml}
       </div>
     `;
-
-    modal.querySelector("[data-close-modal]").addEventListener("click", closeSizeChart);
+    modal.querySelector("#cl-size-close").addEventListener("click", closeSizeModal);
     modal.classList.add("is-open");
     document.body.classList.add("no-scroll");
-    modal.querySelector("[data-close-modal]").focus();
   }
 
-  function closeSizeChart() {
-    const modal = document.getElementById("size-chart-modal");
+  function closeSizeModal() {
+    const modal = document.getElementById("cl-size-modal");
     if (!modal) return;
     modal.classList.remove("is-open");
-    document.body.classList.remove("no-scroll");
+    if (
+      !(mobileDrawer && mobileDrawer.classList.contains("is-open")) &&
+      !(searchOverlay && searchOverlay.classList.contains("is-open")) &&
+      !(bagDrawer && bagDrawer.classList.contains("is-open"))
+    ) {
+      document.body.classList.remove("no-scroll");
+    }
   }
 
   /* ------------------------------------------------------------------------
-     11. PRODUCT DETAIL PAGE (product.html?id=1)
+     8. PRODUCT DETAIL PAGE (50/50 Split, Swatches, Swipe, Pincode Check)
      ------------------------------------------------------------------------ */
-  function initProductPage() {
-    const root = document.getElementById("product-detail-root");
-    if (!root) return;
-
-    const params = new URLSearchParams(window.location.search);
-    const product = getProductById(params.get("id")) || PRODUCTS[0];
-
-    if (!product) {
-      root.innerHTML = renderComingSoonBanner("DROP 001 LOCKED");
-      const relatedSection = document.getElementById("related-products-section");
-      if (relatedSection) relatedSection.style.display = "none";
-      return;
-    }
-
-    document.title = `${product.name} — Cloutless India`;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute("content", product.shortDescription);
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.setAttribute("href", `${STORE_CONFIG.domain}/product.html?id=${product.id}`);
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute("content", `${product.name} — Cloutless`);
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute("content", product.shortDescription);
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) ogUrl.setAttribute("content", `${STORE_CONFIG.domain}/product.html?id=${product.id}`);
-    const ogImg = document.querySelector('meta[property="og:image"]');
-    if (ogImg) ogImg.setAttribute("content", `${STORE_CONFIG.domain}/${product.image}`);
-
-    // Dynamically inject rich schema.org/Product + BreadcrumbList JSON-LD for Google & AI Search
-    const existingSchema = document.getElementById("product-schema");
-    if (existingSchema) existingSchema.remove();
-    const schemaScript = document.createElement("script");
-    schemaScript.type = "application/ld+json";
-    schemaScript.id = "product-schema";
-    const galleryImages = Array.isArray(product.gallery) && product.gallery.length
-      ? product.gallery.map((g) => `${STORE_CONFIG.domain}/${g.src}`)
-      : [`${STORE_CONFIG.domain}/${product.image}`];
-    const productSchema = {
+  function injectProductSchema(product, colorObj) {
+    const old = document.getElementById("pdp-jsonld");
+    if (old) old.remove();
+    const imgs = getColorImages(colorObj).map((src) => `${STORE_CONFIG.domain}/${src}`);
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.id = "pdp-jsonld";
+    script.textContent = JSON.stringify({
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Product",
           name: product.name,
-          sku: product.sku || `CL-${product.id}`,
-          mpn: product.sku || `CL-${product.id}`,
-          image: galleryImages,
-          description: product.description || product.shortDescription,
+          sku: product.sku || String(product.id),
+          image: imgs,
+          description: product.description || "",
           material: product.material || undefined,
           brand: { "@type": "Brand", name: STORE_CONFIG.brandName },
-          category: product.categoryLabel,
-          color: Array.isArray(product.colors) && product.colors.length
-            ? product.colors.map((c) => c.name).join(", ")
-            : product.color,
           offers: {
             "@type": "Offer",
             url: `${STORE_CONFIG.domain}/product.html?id=${product.id}`,
             priceCurrency: "INR",
             price: Number(product.price),
-            priceValidUntil: "2027-12-31",
-            availability: product.inStock
-              ? "https://schema.org/InStock"
-              : "https://schema.org/OutOfStock",
-            itemCondition: "https://schema.org/NewCondition",
-            seller: { "@type": "Organization", name: STORE_CONFIG.brandName },
+            availability: product.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
             hasMerchantReturnPolicy: {
               "@type": "MerchantReturnPolicy",
               applicableCountry: "IN",
@@ -875,10 +956,7 @@
                 value: product.price >= STORE_CONFIG.freeShippingThreshold ? 0 : STORE_CONFIG.shippingCharge,
                 currency: "INR",
               },
-              shippingDestination: {
-                "@type": "DefinedRegion",
-                addressCountry: "IN",
-              },
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
             },
           },
         },
@@ -886,158 +964,108 @@
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: `${STORE_CONFIG.domain}/` },
-            { "@type": "ListItem", position: 2, name: "DROP-001", item: `${STORE_CONFIG.domain}/shop.html` },
+            { "@type": "ListItem", position: 2, name: "Shop", item: `${STORE_CONFIG.domain}/shop.html` },
             { "@type": "ListItem", position: 3, name: product.name, item: `${STORE_CONFIG.domain}/product.html?id=${product.id}` },
           ],
         },
       ],
-    };
-    schemaScript.textContent = JSON.stringify(productSchema);
-    document.head.appendChild(schemaScript);
+    });
+    document.head.appendChild(script);
+  }
 
-    const crumbName = document.getElementById("crumb-product-name");
-    if (crumbName) crumbName.textContent = product.name;
+  function initProductPage() {
+    const root = document.getElementById("pdp-root");
+    if (!root) return;
 
-    const isPaused = Boolean(STORE_CONFIG.ordersPaused);
-    const productOos = isPaused || !product.inStock;
-    const oosSizes = new Set(productOos ? product.sizes : product.outOfStockSizes || []);
-    const availableSizes = product.sizes.filter((s) => !oosSizes.has(s));
-    let selectedSize = availableSizes.includes("M")
-      ? "M"
-      : availableSizes[0] || "";
-    const colorList = Array.isArray(product.colors) && product.colors.length
-      ? product.colors
-      : [{ name: product.color, hex: "#262629", image: product.image, gallery: product.gallery }];
-    let selectedColorObj = colorList[0];
-    let quantity = 1;
-    const discount = getDiscountPercent(product.price, product.compareAtPrice);
-    function getActiveGallery(colorObj) {
-      if (colorObj && Array.isArray(colorObj.gallery) && colorObj.gallery.length) {
-        return colorObj.gallery;
-      }
-      return Array.isArray(product.gallery) && product.gallery.length
-        ? product.gallery
-        : [{ src: (colorObj && colorObj.image) || product.image, label: "View", alt: product.alt }];
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get("id");
+    const product = idParam ? getProductById(idParam) : PRODUCTS[0] || null;
+
+    if (!product) {
+      root.innerHTML = `
+        <div class="empty-note" style="border-top:0;padding:72px 0;flex-direction:column;align-items:flex-start;">
+          <span class="micro-muted">Unavailable</span>
+          <h1 class="page-title">Product not found</h1>
+          <p>This piece is not currently available. Browse the collection for live releases.</p>
+          <a class="btn btn--outline btn--sm" href="shop.html">back to shop</a>
+        </div>
+      `;
+      const rel = document.getElementById("pdp-related-section");
+      if (rel) rel.style.display = "none";
+      return;
     }
-    const gallery = getActiveGallery(selectedColorObj);
-    const waInquiry = buildWhatsAppUrl(
-      `Hi Cloutless! I have a question about ${product.name} (${product.sku || "DROP-001"}, ${formatINR(product.price)}).`
-    );
 
-    root.innerHTML = `
-      ${
-        isPaused
-          ? `
-            <div class="pause-banner" role="note">
-              <div>
-                <strong>${escapeHtml(STORE_CONFIG.pauseTitle)}</strong>
-                <p>${escapeHtml(STORE_CONFIG.pauseMessage)}</p>
-              </div>
-              <a class="btn btn--whatsapp btn--sm" href="${escapeHtml(waInquiry)}" target="_blank" rel="noopener noreferrer">Notify on WhatsApp</a>
+    document.title = `${product.name} — Cloutless`;
+    const colorList =
+      Array.isArray(product.colors) && product.colors.length > 0
+        ? product.colors
+        : [getPrimaryColor(product)];
+    let selectedColor = colorList[0];
+    const availSizes = getAvailableSizes(product);
+    const oosSet = new Set(product.outOfStockSizes || []);
+    let selectedSize = availSizes.includes("M") ? "M" : availSizes[0] || "";
+    const isSoldOut = product.inStock === false || availSizes.length === 0;
+
+    injectProductSchema(product, selectedColor);
+
+    const crumb = document.getElementById("pdp-crumb-name");
+    if (crumb) crumb.textContent = product.name;
+
+    function buildSlides(colorObj) {
+      const imgs = getColorImages(colorObj);
+      if (imgs.length === 0) {
+        return `<div class="pdp-slide"><div class="placeholder-frame" style="border:0;height:100%;"><span class="placeholder-frame__idx">01</span><span class="placeholder-frame__lbl">image pending</span></div></div>`;
+      }
+      return imgs
+        .map(
+          (src, idx) => `
+            <div class="pdp-slide">
+              <img src="${escapeHtml(src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(colorObj.name)} view ${idx + 1}" ${idx === 0 ? 'loading="eager"' : 'loading="lazy"'} decoding="async" />
+              ${idx === 0 && product.modelNote ? `<span class="model-note">${escapeHtml(product.modelNote)}</span>` : ""}
             </div>
           `
-          : ""
-      }
+        )
+        .join("");
+    }
 
-      <div class="product-detail-layout">
+    const eyebrow = [getCategoryLabel(product.category), product.gsm].filter(Boolean).join(" · ");
+    const hasChart = Boolean(product.sizeChartKey && SIZE_CHARTS[product.sizeChartKey]);
+
+    root.innerHTML = `
+      <div class="pdp-grid">
         <div class="pdp-gallery">
-          <div class="pdp-media">
-            ${
-              productOos
-                ? `<span class="product-badge product-badge--oos">Out of Stock</span>`
-                : product.badge
-                ? `<span class="product-badge product-badge--accent">${escapeHtml(product.badge)}</span>`
-                : ""
-            }
-            <img
-              id="pdp-main-img"
-              src="${escapeHtml(gallery[0].src)}"
-              alt="${escapeHtml(gallery[0].alt)}"
-              width="682"
-              height="875"
-              decoding="async"
-            />
+          <div class="pdp-track" id="pdp-track">${buildSlides(selectedColor)}</div>
+          <div class="pdp-progress" aria-hidden="true">
+            <div class="pdp-progress__bar" id="pdp-progress-bar" style="width:${100 / Math.max(1, getColorImages(selectedColor).length)}%;"></div>
           </div>
-          ${
-            gallery.length > 1
-              ? `
-                <div class="pdp-thumbs" role="group" aria-label="Product views">
-                  ${gallery
-                    .map(
-                      (img, idx) => `
-                        <button
-                          type="button"
-                          class="pdp-thumb ${idx === 0 ? "is-active" : ""}"
-                          data-gallery-src="${escapeHtml(img.src)}"
-                          data-gallery-alt="${escapeHtml(img.alt)}"
-                          aria-label="Show ${escapeHtml(img.label)} view"
-                        >
-                          <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy" width="160" height="205" />
-                          <span>${escapeHtml(img.label)}</span>
-                        </button>
-                      `
-                    )
-                    .join("")}
-                </div>
-              `
-              : ""
-          }
         </div>
 
-        <div class="pdp-info">
-          <div>
-            <div class="section-kicker">
-              <span class="live-dot"></span>
-              <span>${escapeHtml(product.categoryLabel)}</span>
-              ${product.sku ? `<span style="color: var(--text-dim);">• SKU: ${escapeHtml(product.sku)}</span>` : ""}
-            </div>
+        <div class="pdp-buybox">
+          <div class="pdp-block">
+            <div class="micro-muted">${escapeHtml(eyebrow)}</div>
             <h1 class="pdp-title">${escapeHtml(product.name)}</h1>
-            <div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px;">
-              ${(product.tags || ["DROP_001"]).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("")}
-              ${productOos ? `<span class="tag-chip" style="color: var(--text-muted); border-color: var(--border-strong); background: var(--surface);">Out of Stock</span>` : ""}
+            <div class="pdp-price">
+              <span>${formatINR(product.price)}</span>
+              ${
+                product.compareAtPrice && product.compareAtPrice > product.price
+                  ? `<span class="compare">${formatINR(product.compareAtPrice)}</span>`
+                  : ""
+              }
             </div>
-          </div>
-
-          <div class="pdp-price">
-            <span class="price-current">${formatINR(product.price)}</span>
-            ${
-              product.compareAtPrice
-                ? `<span class="price-compare">${formatINR(product.compareAtPrice)}</span>`
-                : ""
-            }
-            ${discount > 0 ? `<span class="price-off">${discount}% OFF</span>` : ""}
-            <span class="pdp-tax-note">${escapeHtml(product.sizePriceNote || "Same price for all sizes")} • Inclusive of taxes</span>
-          </div>
-
-          <p style="color: var(--text-muted);">${escapeHtml(product.shortDescription)}</p>
-
-          <div class="spec-chips">
-            <span class="spec-chip" id="pdp-color-chip">${escapeHtml(selectedColorObj.name)}</span>
-            <span class="spec-chip">${escapeHtml(product.fit)}</span>
-            ${product.printMethod ? `<span class="spec-chip">${escapeHtml(product.printMethod)}</span>` : ""}
           </div>
 
           ${
-            colorList.length > 1
+            colorList.length > 0
               ? `
-                <div>
-                  <div class="size-header">
-                    <label>Select Color: <span id="selected-color-label" style="color: var(--text);">${escapeHtml(selectedColorObj.name)}</span></label>
+                <div class="pdp-block">
+                  <div class="pdp-field-head">
+                    <span>Color: <span class="val" id="pdp-color-name">${escapeHtml(selectedColor.name)}</span></span>
                   </div>
-                  <div class="color-swatch-row" role="group" aria-label="Product colors">
+                  <div class="swatch-row" role="group" aria-label="Select colorway">
                     ${colorList
                       .map(
-                        (c, idx) => `
-                          <button
-                            type="button"
-                            class="color-swatch ${idx === 0 ? "is-active" : ""}"
-                            data-color-idx="${idx}"
-                            aria-pressed="${idx === 0 ? "true" : "false"}"
-                          >
-                            <span class="color-swatch__dot" style="background: ${escapeHtml(c.hex)};" aria-hidden="true"></span>
-                            <span>${escapeHtml(c.name)}</span>
-                          </button>
-                        `
+                        (c, i) =>
+                          `<button type="button" class="swatch ${i === 0 ? "is-active" : ""}" style="background:${escapeHtml(c.hex)};" data-color-idx="${i}" aria-label="${escapeHtml(c.name)}" aria-pressed="${i === 0 ? "true" : "false"}"></button>`
                       )
                       .join("")}
                   </div>
@@ -1046,136 +1074,98 @@
               : ""
           }
 
-          <div>
-            <div class="size-header">
-              <label>
-                ${
-                  productOos
-                    ? `Sizes <span style="color: var(--accent);">(Currently Out of Stock)</span>`
-                    : `Select Size: <span id="selected-size-label" style="color: var(--text);">${escapeHtml(selectedSize)}</span>`
-                }
-              </label>
-              ${
-                product.sizeChartKey
-                  ? `<button type="button" class="size-guide-btn" id="open-size-chart-btn">View Size Chart</button>`
-                  : ""
-              }
+          <div class="pdp-block">
+            <div class="pdp-field-head">
+              <span>Size: <span class="val" id="pdp-size-name">${escapeHtml(selectedSize || "Sold out")}</span></span>
+              <button type="button" class="text-link text-link--lower" id="pdp-size-guide-btn">${hasChart ? "size guide" : "sizing help"}</button>
             </div>
-            <div class="size-grid" role="group" aria-label="Product sizes">
-              ${product.sizes
+            <div class="size-grid" role="group" aria-label="Select size">
+              ${(product.sizes || [])
                 .map((sz) => {
-                  const isSzOos = oosSizes.has(sz);
-                  const isSelected = !isSzOos && sz === selectedSize;
-                  return `
-                    <button
-                      type="button"
-                      class="size-btn ${isSzOos ? "is-oos" : isSelected ? "is-active" : ""}"
-                      data-size="${escapeHtml(sz)}"
-                      aria-disabled="${isSzOos ? "true" : "false"}"
-                      aria-pressed="${isSelected ? "true" : "false"}"
-                      ${isSzOos ? 'disabled title="Out of Stock"' : ""}
-                    >
-                      ${escapeHtml(sz)}
-                    </button>
-                  `;
+                  const szOos = isSoldOut || oosSet.has(sz);
+                  const active = !szOos && sz === selectedSize;
+                  return `<button type="button" class="size-box ${szOos ? "is-oos" : ""} ${active ? "is-active" : ""}" data-size="${escapeHtml(sz)}" ${szOos ? "disabled" : ""} aria-pressed="${String(active)}">${escapeHtml(sz)}</button>`;
                 })
                 .join("")}
             </div>
-            <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
-              ${escapeHtml(product.sizePriceNote || "Same price for all sizes")}${productOos ? " • Crossed-out sizes are currently out of stock." : ""}
+
+            <div style="margin-top:20px;">
+              <button type="button" class="btn btn--full" id="pdp-add-btn" ${isSoldOut ? "disabled" : ""}>
+                ${isSoldOut ? "sold out" : "add to bag"}
+              </button>
+            </div>
+
+            <p class="pdp-note">
+              Dispatches in 24–48 hrs · Free shipping ₹1,199+ · Cash on Delivery across India.<br />
+              <strong>Final sale</strong> — no returns or exchanges. Check the size guide before ordering.
+            </p>
+            <p class="pdp-note">
+              <a class="text-link" href="${escapeHtml(
+                waUrl(`Hi Cloutless, I need sizing help for ${product.name} (${product.sku || ""}).`)
+              )}" target="_blank" rel="noopener noreferrer">Need sizing help? Message WhatsApp</a>
             </p>
           </div>
 
-          <div class="policy-callout">
-            <strong>Return &amp; Exchange NOT Available (Final Sale):</strong> Please check the size chart carefully${product.sizeChartKey ? "" : " or message us on WhatsApp (9313025584) for exact measurements"} before ordering.
+          <div class="pdp-block">
+            <div class="pdp-field-head"><span>Delivery Check</span></div>
+            <form class="pincode-form" id="pincode-form">
+              <label for="pincode-input" class="sr-only">6-digit Indian pincode</label>
+              <input id="pincode-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit pincode" />
+              <button type="submit" class="btn btn--outline btn--sm">check</button>
+            </form>
+            <div class="pincode-result" id="pincode-result"></div>
           </div>
 
-          ${
-            productOos
-              ? `
-                <div class="pdp-actions">
-                  <button type="button" class="btn btn--disabled btn--full" disabled>
-                    Out of Stock — Orders Paused
-                  </button>
-                  <a class="btn btn--whatsapp btn--full" href="${escapeHtml(waInquiry)}" target="_blank" rel="noopener noreferrer">
-                    Notify Me on WhatsApp
-                  </a>
-                </div>
-              `
-              : `
-                <div class="qty-row">
-                  <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);">Quantity</span>
-                  <div class="qty-control">
-                    <button type="button" id="pdp-qty-minus" aria-label="Decrease quantity">−</button>
-                    <span id="pdp-qty-val">1</span>
-                    <button type="button" id="pdp-qty-plus" aria-label="Increase quantity">+</button>
-                  </div>
-                </div>
-                <div class="pdp-actions">
-                  <button type="button" class="btn btn--primary btn--full" id="pdp-add-btn">
-                    Add to Bag — ${formatINR(product.price)}
-                  </button>
-                  <button type="button" class="btn btn--light btn--full" id="pdp-buy-now-btn">
-                    Buy Now
-                  </button>
-                </div>
-              `
-          }
-
-          <div class="pdp-trust">
-            <div><strong>${escapeHtml(product.printMethod || "DTG")}</strong><span>Quality finish</span></div>
-            <div><strong>COD Ready</strong><span>UPI soon</span></div>
-            <div><strong>Final Sale</strong><span>No returns</span></div>
-          </div>
-
-          <div class="accordion">
+          <div>
             <div class="accordion-item is-open">
               <button type="button" class="accordion-trigger" aria-expanded="true">
-                <span>Product &amp; Fabric Details</span>
+                <span>Details &amp; Fabric</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
               <div class="accordion-panel">
-                <p style="margin-bottom: 10px;">${escapeHtml(product.description)}</p>
-                <p style="margin-bottom: 12px; color: var(--text);"><strong>Fabric:</strong> ${escapeHtml(product.material)}</p>
-                <ul class="bullet-list">
-                  ${product.details.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
-                </ul>
-              </div>
-            </div>
-
-            ${
-              product.sizeChartKey
-                ? `
-                  <div class="accordion-item">
-                    <button type="button" class="accordion-trigger" aria-expanded="false">
-                      <span>Size Chart (Inches)</span>
-                      <span class="accordion-icon" aria-hidden="true">+</span>
-                    </button>
-                    <div class="accordion-panel">
-                      ${renderSizeChartContent(product.sizeChartKey)}
-                    </div>
-                  </div>
-                `
-                : ""
-            }
-
-            <div class="accordion-item">
-              <button type="button" class="accordion-trigger" aria-expanded="false">
-                <span>Wash &amp; Care</span>
-                <span class="accordion-icon" aria-hidden="true">+</span>
-              </button>
-              <div class="accordion-panel">
-                <p>${escapeHtml(product.care)}</p>
+                <p>${escapeHtml(product.description || "")}</p>
+                ${
+                  product.material || product.printMethod || product.fit
+                    ? `<ul>
+                        ${product.material ? `<li>Fabric: ${escapeHtml(product.material)}</li>` : ""}
+                        ${product.fit ? `<li>Fit: ${escapeHtml(product.fit)}</li>` : ""}
+                        ${product.printMethod ? `<li>Finish: ${escapeHtml(product.printMethod)}</li>` : ""}
+                        ${(product.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
+                      </ul>`
+                    : ""
+                }
               </div>
             </div>
 
             <div class="accordion-item">
               <button type="button" class="accordion-trigger" aria-expanded="false">
-                <span>Return &amp; Exchange Policy</span>
+                <span>Size &amp; Fit</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
               <div class="accordion-panel">
-                <p><strong>Return and exchange are NOT available.</strong> All orders are final sale. Please double-check the size chart (or WhatsApp us on ${escapeHtml(STORE_CONFIG.displayPhone)}) before placing your order.</p>
+                <p>${escapeHtml(product.fit || "See size guide for exact flat measurements.")}${product.modelNote ? ` ${escapeHtml(product.modelNote)}.` : ""}</p>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span>Care</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="accordion-panel">
+                <p>${escapeHtml(product.care || "Machine wash cold inside-out with similar colors. Line dry in shade.")}</p>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span>Shipping &amp; Policy</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="accordion-panel">
+                <p>Orders dispatch within 24–48 hours. Shipping is ₹${STORE_CONFIG.shippingCharge} on orders under ${formatINR(
+                  STORE_CONFIG.freeShippingThreshold
+                )}, and free above that threshold. Cash on Delivery is available across India. All orders are final sale with no returns or exchanges.</p>
               </div>
             </div>
           </div>
@@ -1183,575 +1173,358 @@
       </div>
     `;
 
-    // Gallery thumbnail switcher (Front / Back) + dynamic color switcher
-    const mainImg = document.getElementById("pdp-main-img");
-    function bindGalleryThumbs() {
-      root.querySelectorAll("[data-gallery-src]").forEach((thumb) => {
-        thumb.addEventListener("click", () => {
-          if (mainImg) {
-            mainImg.src = thumb.getAttribute("data-gallery-src");
-            mainImg.alt = thumb.getAttribute("data-gallery-alt") || product.alt;
-          }
-          root.querySelectorAll("[data-gallery-src]").forEach((t) => t.classList.toggle("is-active", t === thumb));
-        });
-      });
+    // Track horizontal slide progress on mobile
+    const track = document.getElementById("pdp-track");
+    const progBar = document.getElementById("pdp-progress-bar");
+    function bindProgress() {
+      const count = Math.max(1, getColorImages(selectedColor).length);
+      if (progBar) {
+        progBar.style.width = `${100 / count}%`;
+        progBar.style.transform = "translateX(0%)";
+      }
+      if (track && progBar) {
+        track.scrollLeft = 0;
+        track.onscroll = () => {
+          const maxScroll = Math.max(1, track.scrollWidth - track.clientWidth);
+          const ratio = track.scrollLeft / maxScroll;
+          progBar.style.transform = `translateX(${ratio * (count - 1) * 100}%)`;
+        };
+      }
     }
-    bindGalleryThumbs();
+    bindProgress();
 
-    const colorLabel = document.getElementById("selected-color-label");
-    const colorChip = document.getElementById("pdp-color-chip");
-    const galleryWrap = root.querySelector(".pdp-gallery");
+    // Swatches
     root.querySelectorAll("[data-color-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-color-idx"));
-        const nextColor = colorList[idx];
-        if (!nextColor) return;
-        selectedColorObj = nextColor;
-        if (colorLabel) colorLabel.textContent = nextColor.name;
-        if (colorChip) colorChip.textContent = nextColor.name;
+        const next = colorList[Number(btn.dataset.colorIdx)];
+        if (!next) return;
+        selectedColor = next;
+        document.getElementById("pdp-color-name").textContent = next.name;
         root.querySelectorAll("[data-color-idx]").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
+          const act = b === btn;
+          b.classList.toggle("is-active", act);
+          b.setAttribute("aria-pressed", String(act));
         });
-
-        const nextGallery = getActiveGallery(nextColor);
-        if (mainImg && nextGallery[0]) {
-          mainImg.src = nextGallery[0].src;
-          mainImg.alt = nextGallery[0].alt || product.alt;
-        }
-        const existingThumbs = galleryWrap ? galleryWrap.querySelector(".pdp-thumbs") : null;
-        if (galleryWrap) {
-          const thumbsMarkup =
-            nextGallery.length > 1
-              ? `
-                <div class="pdp-thumbs" role="group" aria-label="Product views">
-                  ${nextGallery
-                    .map(
-                      (img, gIdx) => `
-                        <button
-                          type="button"
-                          class="pdp-thumb ${gIdx === 0 ? "is-active" : ""}"
-                          data-gallery-src="${escapeHtml(img.src)}"
-                          data-gallery-alt="${escapeHtml(img.alt)}"
-                          aria-label="Show ${escapeHtml(img.label)} view"
-                        >
-                          <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy" width="160" height="205" />
-                          <span>${escapeHtml(img.label)}</span>
-                        </button>
-                      `
-                    )
-                    .join("")}
-                </div>
-              `
-              : "";
-          if (existingThumbs) {
-            existingThumbs.outerHTML = thumbsMarkup;
-          } else if (thumbsMarkup) {
-            galleryWrap.insertAdjacentHTML("beforeend", thumbsMarkup);
-          }
-          bindGalleryThumbs();
-        }
+        track.innerHTML = buildSlides(next);
+        bindProgress();
       });
     });
 
-    // Bind interactive controls only when in stock
-    if (!productOos) {
-      const sizeLabel = document.getElementById("selected-size-label");
-      root.querySelectorAll("[data-size]").forEach((btn) => {
+    // Sizes
+    root.querySelectorAll("[data-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
         if (btn.disabled) return;
-        btn.addEventListener("click", () => {
-          selectedSize = btn.getAttribute("data-size");
-          if (sizeLabel) sizeLabel.textContent = selectedSize;
-          root.querySelectorAll("[data-size]").forEach((b) => {
-            if (b.disabled) return;
-            const active = b === btn;
-            b.classList.toggle("is-active", active);
-            b.setAttribute("aria-pressed", String(active));
-          });
+        selectedSize = btn.dataset.size;
+        document.getElementById("pdp-size-name").textContent = selectedSize;
+        root.querySelectorAll("[data-size]").forEach((b) => {
+          const act = b === btn;
+          b.classList.toggle("is-active", act);
+          b.setAttribute("aria-pressed", String(act));
         });
       });
+    });
 
-      const qtyVal = document.getElementById("pdp-qty-val");
-      const addBtn = document.getElementById("pdp-add-btn");
-      function updateQtyDisplay() {
-        qtyVal.textContent = String(quantity);
-        addBtn.textContent = `Add to Bag — ${formatINR(product.price * quantity)}`;
+    // Add to bag
+    const addBtn = document.getElementById("pdp-add-btn");
+    if (addBtn && !isSoldOut) {
+      addBtn.addEventListener("click", () => {
+        addToBag(product.id, selectedSize, selectedColor.name, 1, true);
+      });
+    }
+
+    // Size guide
+    document.getElementById("pdp-size-guide-btn").addEventListener("click", () => {
+      openSizeModal(product.sizeChartKey);
+    });
+
+    // India Pincode check
+    document.getElementById("pincode-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = (document.getElementById("pincode-input").value || "").replace(/\D/g, "");
+      const out = document.getElementById("pincode-result");
+      if (!/^[1-9][0-9]{5}$/.test(val)) {
+        out.textContent = "Enter a valid 6-digit Indian pincode.";
+        out.classList.add("is-error");
+        return;
       }
-      document.getElementById("pdp-qty-minus").addEventListener("click", () => {
-        quantity = Math.max(1, quantity - 1);
-        updateQtyDisplay();
-      });
-      document.getElementById("pdp-qty-plus").addEventListener("click", () => {
-        quantity = Math.min(10, quantity + 1);
-        updateQtyDisplay();
-      });
-
-      addBtn.addEventListener("click", () =>
-        addToCart(product.id, selectedSize, quantity, { color: selectedColorObj.name })
-      );
-      document.getElementById("pdp-buy-now-btn").addEventListener("click", () => {
-        addToCart(product.id, selectedSize, quantity, {
-          silent: true,
-          color: selectedColorObj.name,
-        });
-        window.location.href = "cart.html";
-      });
-    }
-
-    // Size chart modal trigger
-    const sizeChartBtn = document.getElementById("open-size-chart-btn");
-    if (sizeChartBtn && product.sizeChartKey) {
-      sizeChartBtn.addEventListener("click", () => openSizeChart(product.sizeChartKey));
-    }
+      out.classList.remove("is-error");
+      const metroPrefixes = ["11", "40", "56", "50", "60", "70", "41", "38"];
+      const est = metroPrefixes.includes(val.slice(0, 2)) ? "3–5 working days" : "5–7 working days";
+      out.textContent = `Serviceable for COD · Dispatches in 24–48 hrs · Est. delivery ${est}.`;
+    });
 
     initAccordions(root);
 
-    // Related products
-    const relatedGrid = document.getElementById("related-products");
-    if (relatedGrid) {
-      const related = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
-      relatedGrid.innerHTML = related.map(renderProductCard).join("");
-      bindQuickAddButtons(relatedGrid);
+    // Complete the look
+    const relSec = document.getElementById("pdp-related-section");
+    const relSlot = document.getElementById("pdp-related-slot");
+    const others = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+    if (relSec && relSlot) {
+      if (others.length === 0) {
+        relSec.style.display = "none";
+      } else {
+        relSlot.innerHTML = `<div class="product-grid">${others.map(renderProductCard).join("")}</div>`;
+        bindProductCardEvents(relSlot);
+      }
     }
   }
 
   /* ------------------------------------------------------------------------
-     12. CART & CHECKOUT PAGE (Coupon Codes + COD Active + UPI Down Notice)
+     9. FULL-PAGE CHECKOUT (cart.html)
      ------------------------------------------------------------------------ */
-  function initCartPage() {
-    const root = document.getElementById("cart-root");
+  function initCheckoutPage() {
+    const root = document.getElementById("checkout-root");
     if (!root) return;
 
-    const upiIsLive = Boolean(STORE_CONFIG.upiEnabled);
-    let selectedPayment = upiIsLive ? "UPI" : "COD";
-    let lastWhatsAppOrderUrl = "";
-    let couponFeedback = { text: "", isError: false };
+    const upiOn = Boolean(STORE_CONFIG.upiEnabled);
+    let payMethod = "COD";
+    let lastOrderUrl = "";
+    let couponMsg = { text: "", isError: false };
 
     function render() {
-      const cart = getCart();
-      const totals = getCartTotals(cart);
+      const bag = getBag();
+      const totals = getBagTotals(bag);
 
-      if (STORE_CONFIG.ordersPaused || cart.length === 0) {
-        root.innerHTML = `
-          <div class="empty-state">
-            ${
-              STORE_CONFIG.ordersPaused
-                ? `
-                  <div class="drop-banner__code"><span class="status-pulse"></span>Orders Paused</div>
-                  <h2>OUT OF STOCK FOR NOW</h2>
-                  <p>DROP 001 is live to browse, but orders are temporarily paused for a few days. Tap WhatsApp below and we will notify you first as soon as stock reopens.</p>
-                  <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
-                    <a class="btn btn--whatsapp" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Notify Me on WhatsApp</a>
-                    <a class="btn btn--outline" href="shop.html">Browse Drop 001</a>
-                  </div>
-                `
-                : lastWhatsAppOrderUrl
-                ? `
-                  <h2>Order Ready on WhatsApp</h2>
-                  <p>We opened WhatsApp with your pre-filled order details. Tap send there to confirm your order directly with our startup team.</p>
-                  <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
-                    <a class="btn btn--whatsapp" href="${escapeHtml(lastWhatsAppOrderUrl)}" target="_blank" rel="noopener noreferrer">Open WhatsApp Again</a>
-                    <a class="btn btn--outline" href="shop.html">Continue Shopping</a>
-                  </div>
-                `
-                : PRODUCTS.length === 0
-                ? `
-                  <div class="drop-banner__code"><span class="status-pulse"></span>DROP-001</div>
-                  <h2>Check Back Shortly</h2>
-                  <p>Browse our live DROP-001 lineup or message us on WhatsApp for order and sizing help.</p>
-                  <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
-                    <a class="btn btn--whatsapp" href="${escapeHtml(buildWhatsAppUrl(STORE_CONFIG.vipWhatsAppMessage))}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-                    <a class="btn btn--outline" href="index.html">Back Home</a>
-                  </div>
-                `
-                : `
-                  <h2>Your Bag Is Empty</h2>
-                  <p>Check out our current launch drop — T-shirts, oversized tees, hoodies, and caps.</p>
-                  <a class="btn btn--primary" href="shop.html">Shop Drop 001</a>
-                `
-            }
-          </div>
-        `;
+      if (bag.length === 0) {
+        root.innerHTML = lastOrderUrl
+          ? `
+            <div class="empty-note" style="border-top:0;padding:64px 0;flex-direction:column;align-items:flex-start;">
+              <span class="micro-muted">Order Prepared</span>
+              <h1 class="page-title">Confirm on WhatsApp</h1>
+              <p>Your formatted order summary is ready. Send the WhatsApp message to confirm your order.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="btn" href="${escapeHtml(lastOrderUrl)}" target="_blank" rel="noopener noreferrer">open whatsapp</a>
+                <a class="btn btn--outline" href="shop.html">back to shop</a>
+              </div>
+            </div>
+          `
+          : `
+            <div class="empty-note" style="border-top:0;padding:64px 0;flex-direction:column;align-items:flex-start;">
+              <span class="micro-muted">Bag</span>
+              <h1 class="page-title">Your bag is empty</h1>
+              <p>${
+                PRODUCTS.length === 0
+                  ? "New collection in production. Follow @wearcloutless.in or message us on WhatsApp for updates."
+                  : "Add items from the collection to proceed to checkout."
+              }</p>
+              <a class="btn btn--outline" href="shop.html">view collection</a>
+            </div>
+          `;
         return;
       }
 
-      const progressPct = Math.min(
-        100,
-        Math.round(((totals.subtotal - totals.discount) / STORE_CONFIG.freeShippingThreshold) * 100)
-      );
-
       root.innerHTML = `
-        <div class="shipping-bar">
-          <p class="shipping-bar__text">
-            ${
-              totals.remainingForFree === 0
-                ? `<strong style="color: var(--success);">Unlocked:</strong> Free shipping across India!`
-                : `Add <strong>${formatINR(totals.remainingForFree)}</strong> more to unlock <strong>Free Shipping</strong>.`
-            }
-          </p>
-          <div class="shipping-bar__track">
-            <div class="shipping-bar__fill" style="width: ${Math.max(0, progressPct)}%;"></div>
-          </div>
-        </div>
+        <div class="checkout-grid">
+          <form id="checkout-form" class="form-grid" novalidate>
+            <h2 class="micro-label" style="margin-bottom:4px;">Shipping Details</h2>
+            <div class="field">
+              <label for="co-name">Full Name</label>
+              <input class="input" id="co-name" name="name" type="text" autocomplete="name" required />
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="co-phone">Mobile / WhatsApp</label>
+                <input class="input" id="co-phone" name="phone" type="tel" autocomplete="tel" placeholder="10-digit number" required />
+              </div>
+              <div class="field">
+                <label for="co-pincode">Pincode</label>
+                <input class="input" id="co-pincode" name="pincode" type="text" inputmode="numeric" maxlength="6" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="co-address">Address</label>
+              <input class="input" id="co-address" name="address" type="text" placeholder="House / flat, street, area, landmark" required />
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="co-city">City</label>
+                <input class="input" id="co-city" name="city" type="text" required />
+              </div>
+              <div class="field">
+                <label for="co-state">State</label>
+                <input class="input" id="co-state" name="state" type="text" required />
+              </div>
+            </div>
 
-        <div class="cart-layout">
-          <div>
-            <h2 class="panel-title" style="margin-bottom: 16px;">Your Bag (${totals.itemCount})</h2>
-            <div id="cart-items-list">
-              ${cart
+            <div class="field" style="margin-top:8px;">
+              <label>Payment</label>
+              <div class="pay-grid ${upiOn ? "pay-grid--two" : ""}">
+                <label class="pay-opt ${payMethod === "COD" ? "is-active" : ""}">
+                  <input type="radio" name="payMethod" value="COD" ${payMethod === "COD" ? "checked" : ""} />
+                  <span>Cash on Delivery (COD)</span>
+                </label>
+                ${
+                  upiOn
+                    ? `<label class="pay-opt ${payMethod === "UPI" ? "is-active" : ""}">
+                        <input type="radio" name="payMethod" value="UPI" ${payMethod === "UPI" ? "checked" : ""} />
+                        <span>UPI</span>
+                      </label>`
+                    : ""
+                }
+              </div>
+            </div>
+
+            ${
+              upiOn && payMethod === "UPI"
+                ? `<div class="upi-panel">
+                    <span>Scan to pay <strong>${formatINR(totals.total)}</strong>${STORE_CONFIG.upiId ? ` (${escapeHtml(STORE_CONFIG.upiId)})` : ""}, then attach payment screenshot in WhatsApp.</span>
+                    <img src="${escapeHtml(STORE_CONFIG.upiQrImage)}" alt="UPI QR code" width="160" height="180" />
+                  </div>`
+                : ""
+            }
+
+            <div class="form-error" id="co-error" role="alert"></div>
+            <button type="submit" class="btn btn--full">confirm order on whatsapp · ${formatINR(totals.total)}</button>
+            <p class="pdp-note" style="margin-top:0;">Final sale — no returns or exchanges. Dispatches in 24–48 hrs.</p>
+          </form>
+
+          <aside class="order-box">
+            <h2 class="micro-label" style="margin-bottom:16px;">Order Summary (${totals.count})</h2>
+            <div style="margin-bottom:18px;">
+              ${bag
                 .map((item) => {
                   const p = getProductById(item.id);
                   if (!p) return "";
-                  const itemColor = item.color || getDefaultColor(p);
-                  const variant = getColorVariant(p, itemColor);
-                  const thumbSrc = (variant && variant.image) || p.image;
-                  const lineTotal = p.price * item.qty;
+                  const c = getColorByName(p, item.color);
+                  const img = getColorImages(c)[0] || "";
                   return `
-                    <article class="cart-item">
-                      <a href="product.html?id=${p.id}">
-                        <img class="cart-item__img" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(p.alt)}" width="120" height="160" />
-                      </a>
-                      <div class="cart-item__info">
-                        <div class="cart-item__top">
-                          <a class="cart-item__title" href="product.html?id=${p.id}">${escapeHtml(p.name)}</a>
-                          <strong>${formatINR(lineTotal)}</strong>
+                    <div class="bag-item">
+                      <div class="bag-item__img-wrap">
+                        ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" width="76" height="101" loading="lazy" />` : ""}
+                      </div>
+                      <div>
+                        <div class="bag-item__top">
+                          <span class="bag-item__title">${escapeHtml(p.name)}</span>
+                          <span class="bag-item__price">${formatINR(p.price * item.qty)}</span>
                         </div>
-                        <p class="cart-item__sub">Size: ${escapeHtml(item.size)} • ${escapeHtml(itemColor)}</p>
-                        <p class="cart-item__sub">${formatINR(p.price)} each</p>
-                        <div class="cart-item__bottom">
-                          <div class="qty-control">
-                            <button type="button" data-cart-dec="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(itemColor)}" aria-label="Decrease quantity">−</button>
+                        <div class="bag-item__meta">${escapeHtml(c.name)} / ${escapeHtml(item.size)} · Qty ${item.qty}</div>
+                        <div class="bag-item__actions">
+                          <div class="qty-box">
+                            <button type="button" data-co-dec="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(c.name)}" aria-label="Decrease">−</button>
                             <span>${item.qty}</span>
-                            <button type="button" data-cart-inc="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(itemColor)}" aria-label="Increase quantity">+</button>
+                            <button type="button" data-co-inc="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(c.name)}" aria-label="Increase">+</button>
                           </div>
-                          <button type="button" class="remove-btn" data-cart-remove="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(itemColor)}">Remove</button>
+                          <button type="button" class="remove-link" data-co-rem="${p.id}" data-size="${escapeHtml(item.size)}" data-color="${escapeHtml(c.name)}">remove</button>
                         </div>
                       </div>
-                    </article>
+                    </div>
                   `;
                 })
                 .join("")}
             </div>
 
-            <div class="policy-callout" style="margin-top: 14px;">
-              <strong>Please check your size before buying.</strong> We do not have a return or exchange policy — all orders are final sale. Need help? Text us on WhatsApp at ${escapeHtml(STORE_CONFIG.displayPhone)}.
-            </div>
-
-            <div style="margin-top: 14px;">
-              <a class="text-link" href="shop.html">Continue Shopping</a>
-            </div>
-          </div>
-
-          <section class="checkout-panel" aria-labelledby="checkout-heading">
-            <h2 class="panel-title" id="checkout-heading">Order &amp; Checkout</h2>
-
-            <!-- Coupon Code Facility (auto-hidden when no coupons are active) -->
             ${
-              hasActiveCoupons()
-                ? `
-                  <div class="coupon-box">
-                    <label for="coupon-input" style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);">Have a Coupon Code?</label>
-                    ${
-                      totals.appliedCoupon
-                        ? `
-                          <div class="coupon-applied">
-                            <span><strong>${escapeHtml(totals.appliedCoupon.code)}</strong> applied — saved ${formatINR(totals.discount)}</span>
-                            <button type="button" class="remove-btn" id="remove-coupon-btn" style="color: var(--text); min-height: 32px;">Remove</button>
-                          </div>
-                        `
-                        : `
-                          <div class="coupon-row">
-                            <input class="text-input" id="coupon-input" type="text" maxlength="24" placeholder="Enter coupon code" autocomplete="off" />
-                            <button type="button" class="btn btn--outline btn--sm" id="apply-coupon-btn">Apply</button>
-                          </div>
-                        `
-                    }
-                    ${
-                      couponFeedback.text
-                        ? `<p style="font-size: 12.5px; font-weight: 600; color: ${couponFeedback.isError ? "var(--accent)" : "var(--success)"};">${escapeHtml(couponFeedback.text)}</p>`
-                        : ""
-                    }
+              hasCoupons()
+                ? `<div class="coupon-row">
+                    <input type="text" id="co-coupon-input" placeholder="Coupon code" value="${escapeHtml(
+                      totals.appliedCoupon ? totals.appliedCoupon.code : ""
+                    )}" ${totals.appliedCoupon ? "readonly" : ""} />
+                    <button type="button" class="btn btn--hairline btn--sm" id="co-coupon-btn">${totals.appliedCoupon ? "remove" : "apply"}</button>
                   </div>
-                `
+                  ${couponMsg.text ? `<p class="coupon-msg ${couponMsg.isError ? "is-error" : ""}">${escapeHtml(couponMsg.text)}</p>` : ""}`
                 : ""
             }
 
-            <div class="summary-rows">
-              <div class="summary-row">
-                <span>Subtotal (${totals.itemCount} ${totals.itemCount === 1 ? "item" : "items"})</span>
-                <span>${formatINR(totals.subtotal)}</span>
-              </div>
-              ${
-                totals.discount > 0
-                  ? `
-                    <div class="summary-row discount">
-                      <span>Coupon (${escapeHtml(totals.appliedCoupon.code)})</span>
-                      <span>−${formatINR(totals.discount)}</span>
-                    </div>
-                  `
-                  : ""
-              }
-              <div class="summary-row">
-                <span>Shipping</span>
-                <span>${totals.shipping === 0 ? "FREE" : formatINR(totals.shipping)}</span>
-              </div>
-              <div class="summary-row total">
-                <span>Total</span>
-                <span>${formatINR(totals.total)}</span>
-              </div>
-            </div>
-
-            <form id="checkout-form" class="form-grid" novalidate>
-              <div class="field">
-                <label for="co-name">Full Name *</label>
-                <input class="text-input" id="co-name" name="name" type="text" required placeholder="e.g. Rohan Sharma" autocomplete="name" />
-              </div>
-
-              <div class="form-row-2">
-                <div class="field">
-                  <label for="co-phone">Mobile / WhatsApp *</label>
-                  <input class="text-input" id="co-phone" name="phone" type="tel" required placeholder="10-digit number" autocomplete="tel" />
-                </div>
-                <div class="field">
-                  <label for="co-pincode">Pincode *</label>
-                  <input class="text-input" id="co-pincode" name="pincode" type="text" inputmode="numeric" maxlength="6" required placeholder="e.g. 380009" />
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="co-address">Full Delivery Address *</label>
-                <textarea class="textarea-input" style="min-height: 84px;" id="co-address" name="address" required placeholder="Flat/House no., Street, Area, Landmark, City, State"></textarea>
-              </div>
-
-              <div class="field">
-                <label>Payment Method</label>
-                <div class="pay-methods">
-                  <div class="pay-option">
-                    <input type="radio" id="pay-cod" name="paymentMethod" value="COD" ${selectedPayment === "COD" ? "checked" : ""} />
-                    <label for="pay-cod">
-                      <strong>Cash on Delivery</strong>
-                      <span>Available now</span>
-                    </label>
-                  </div>
-                  <div class="pay-option">
-                    <input type="radio" id="pay-upi" name="paymentMethod" value="UPI" ${selectedPayment === "UPI" ? "checked" : ""} ${upiIsLive ? "" : "disabled"} />
-                    <label for="pay-upi" class="${upiIsLive ? "" : "is-disabled"}">
-                      <strong>UPI Payment</strong>
-                      <span>${upiIsLive ? "GPay / PhonePe / Paytm" : "Down right now"}</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              ${
-                upiIsLive
-                  ? `
-                    <div class="upi-box ${selectedPayment === "UPI" ? "" : "is-hidden"}" id="upi-box">
-                      <p style="font-size: 13px; color: var(--text-muted);">
-                        Scan &amp; pay <strong style="color: var(--text);">${formatINR(totals.total)}</strong> using any UPI app, then attach your screenshot in WhatsApp.
-                      </p>
-                      <img class="upi-qr" src="${escapeHtml(STORE_CONFIG.upiQrImage)}" alt="UPI QR code for ${escapeHtml(STORE_CONFIG.brandName)}" width="190" height="214" />
-                      <div class="upi-id-row">
-                        <code id="upi-id-text">${escapeHtml(STORE_CONFIG.upiId)}</code>
-                        <button type="button" class="btn btn--outline btn--sm" id="copy-upi-btn">Copy</button>
-                      </div>
-                    </div>
-                  `
-                  : `
-                    <div class="upi-down-banner" role="note">
-                      <strong>${escapeHtml(STORE_CONFIG.upiStatusTitle)}</strong>
-                      ${escapeHtml(STORE_CONFIG.upiStatusMessage)}
-                    </div>
-                  `
-              }
-
-              <div id="checkout-error" role="alert" style="display:none; color: var(--accent); font-size: 13.5px; font-weight: 600;"></div>
-
-              <button type="submit" class="btn btn--whatsapp btn--full">
-                Place Order on WhatsApp — ${formatINR(totals.total)}
-              </button>
-
-              <p class="form-hint" style="margin-top: 0; text-align: center;">
-                No returns or exchanges — please confirm your size before placing the order.
-              </p>
-            </form>
-          </section>
+            <div class="summary-row"><span>Subtotal</span><span>${formatINR(totals.subtotal)}</span></div>
+            ${totals.discount > 0 ? `<div class="summary-row"><span>Discount</span><span>−${formatINR(totals.discount)}</span></div>` : ""}
+            <div class="summary-row"><span>Shipping</span><span>${totals.shipping === 0 ? "Free" : formatINR(totals.shipping)}</span></div>
+            <div class="summary-row summary-row--total"><span>Total</span><span>${formatINR(totals.total)}</span></div>
+          </aside>
         </div>
       `;
 
-      // Quantity & Remove handlers
-      root.querySelectorAll("[data-cart-dec]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          updateCartQty(btn.dataset.cartDec, btn.dataset.size, btn.dataset.color, -1);
-          couponFeedback = { text: "", isError: false };
+      root.querySelectorAll("[data-co-dec]").forEach((b) =>
+        b.addEventListener("click", () => {
+          updateBagQty(b.dataset.coDec, b.dataset.size, b.dataset.color, -1);
+          render();
+        })
+      );
+      root.querySelectorAll("[data-co-inc]").forEach((b) =>
+        b.addEventListener("click", () => {
+          updateBagQty(b.dataset.coInc, b.dataset.size, b.dataset.color, 1);
+          render();
+        })
+      );
+      root.querySelectorAll("[data-co-rem]").forEach((b) =>
+        b.addEventListener("click", () => {
+          removeBagItem(b.dataset.coRem, b.dataset.size, b.dataset.color);
+          render();
+        })
+      );
+
+      root.querySelectorAll('input[name="payMethod"]').forEach((r) => {
+        r.addEventListener("change", () => {
+          payMethod = r.value;
           render();
         });
       });
-      root.querySelectorAll("[data-cart-inc]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          updateCartQty(btn.dataset.cartInc, btn.dataset.size, btn.dataset.color, 1);
-          couponFeedback = { text: "", isError: false };
-          render();
-        });
-      });
-      root.querySelectorAll("[data-cart-remove]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          removeFromCart(btn.dataset.cartRemove, btn.dataset.size, btn.dataset.color);
-          couponFeedback = { text: "", isError: false };
-          showToast("Removed item from bag");
-          render();
-        });
-      });
 
-      // Coupon Apply / Remove handlers
-      const applyBtn = document.getElementById("apply-coupon-btn");
-      const couponInput = document.getElementById("coupon-input");
-      if (applyBtn && couponInput) {
-        function handleApply() {
-          const code = couponInput.value.trim().toUpperCase();
-          if (!code) {
-            couponFeedback = { text: "Please enter a coupon code first.", isError: true };
-            render();
-            return;
-          }
-          const check = calculateCouponDiscount(totals.subtotal, code);
-          if (!check.valid) {
-            couponFeedback = { text: check.reason, isError: true };
-            render();
-            return;
-          }
-          saveCouponCode(code);
-          couponFeedback = { text: `${code} applied! You saved ${formatINR(check.discount)}.`, isError: false };
-          showToast(`Coupon ${code} applied!`);
-          render();
-        }
-        applyBtn.addEventListener("click", handleApply);
-        couponInput.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            handleApply();
-          }
-        });
-      }
-
-      const removeCouponBtn = document.getElementById("remove-coupon-btn");
-      if (removeCouponBtn) {
-        removeCouponBtn.addEventListener("click", () => {
-          saveCouponCode("");
-          couponFeedback = { text: "Coupon removed.", isError: false };
-          render();
-        });
-      }
-
-      // Payment toggle (only interactive when UPI is live)
-      const upiBox = document.getElementById("upi-box");
-      if (upiIsLive && upiBox) {
-        root.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
-          radio.addEventListener("change", () => {
-            selectedPayment = radio.value;
-            upiBox.classList.toggle("is-hidden", selectedPayment !== "UPI");
-          });
-        });
-
-        const copyBtn = document.getElementById("copy-upi-btn");
-        if (copyBtn) {
-          copyBtn.addEventListener("click", async () => {
-            try {
-              await navigator.clipboard.writeText(STORE_CONFIG.upiId);
-              copyBtn.textContent = "Copied!";
-              showToast(`Copied ${STORE_CONFIG.upiId}`);
-              setTimeout(() => {
-                copyBtn.textContent = "Copy";
-              }, 1800);
-            } catch {
-              showToast(`UPI ID: ${STORE_CONFIG.upiId}`);
+      const cBtn = document.getElementById("co-coupon-btn");
+      if (cBtn) {
+        cBtn.addEventListener("click", () => {
+          if (totals.appliedCoupon) {
+            saveCoupon("");
+            couponMsg = { text: "Coupon removed.", isError: false };
+          } else {
+            const val = (document.getElementById("co-coupon-input").value || "").trim().toUpperCase();
+            const res = calcCoupon(totals.subtotal, val);
+            if (res.valid) {
+              saveCoupon(res.coupon.code);
+              couponMsg = { text: res.message, isError: false };
+            } else {
+              couponMsg = { text: res.message, isError: true };
             }
-          });
-        }
+          }
+          render();
+        });
       }
 
-      // Checkout submit -> build pre-filled WhatsApp order
-      const form = document.getElementById("checkout-form");
-      const errEl = document.getElementById("checkout-error");
-      form.addEventListener("submit", (e) => {
+      document.getElementById("checkout-form").addEventListener("submit", (e) => {
         e.preventDefault();
-        const name = form.name.value.trim();
-        let phone = form.phone.value.replace(/\D/g, "");
+        const f = e.target;
+        const err = document.getElementById("co-error");
+        const name = f.name.value.trim();
+        let phone = f.phone.value.replace(/\D/g, "");
         if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
-        if (phone.length === 11 && phone.startsWith("0")) phone = phone.slice(1);
-        const pincode = form.pincode.value.replace(/\D/g, "");
-        const address = form.address.value.trim();
+        const pincode = f.pincode.value.replace(/\D/g, "");
+        const address = f.address.value.trim();
+        const city = f.city.value.trim();
+        const state = f.state.value.trim();
 
-        if (!name || name.length < 2) {
-          errEl.textContent = "Please enter your full name.";
-          errEl.style.display = "block";
-          form.name.focus();
-          return;
-        }
-        if (phone.length < 10) {
-          errEl.textContent = "Please enter a valid 10-digit mobile number.";
-          errEl.style.display = "block";
-          form.phone.focus();
-          return;
-        }
-        if (pincode.length !== 6) {
-          errEl.textContent = "Please enter a valid 6-digit Indian pincode.";
-          errEl.style.display = "block";
-          form.pincode.focus();
-          return;
-        }
-        if (address.length < 10) {
-          errEl.textContent = "Please enter your complete delivery address including city.";
-          errEl.style.display = "block";
-          form.address.focus();
-          return;
-        }
+        if (name.length < 2) return (err.textContent = "Enter your full name.");
+        if (phone.length !== 10) return (err.textContent = "Enter a valid 10-digit mobile number.");
+        if (!/^[1-9][0-9]{5}$/.test(pincode)) return (err.textContent = "Enter a valid 6-digit Indian pincode.");
+        if (address.length < 5 || !city || !state) return (err.textContent = "Enter complete address, city, and state.");
+        err.textContent = "";
 
-        errEl.style.display = "none";
-
-        const orderId = `CL-${Date.now().toString().slice(-5)}`;
-        const itemLines = cart
-          .map((item, idx) => {
-            const p = getProductById(item.id);
-            const itemColor = item.color || getDefaultColor(p);
-            return `${idx + 1}. ${p.name} [${p.sku || "DROP-001"}] | Color: ${itemColor} | Size: ${item.size} | Qty: ${item.qty} | ${formatINR(p.price * item.qty)}`;
-          })
-          .join("\n");
-
-        const messageParts = [
-          `*NEW ORDER — ${STORE_CONFIG.brandName.toUpperCase()} (${STORE_CONFIG.displayDomain})*`,
-          `Order Ref: #${orderId}`,
-          ``,
-          `*Items:*`,
-          itemLines,
-          ``,
+        const ref = `CL-${Date.now().toString().slice(-5)}`;
+        const lines = bag.map((i, idx) => {
+          const p = getProductById(i.id);
+          return `${idx + 1}. ${p.name} [${p.sku || p.id}] · ${i.color} · ${i.size} × ${i.qty} = ${formatINR(p.price * i.qty)}`;
+        });
+        const msg = [
+          `NEW ORDER — CLOUTLESS (#${ref})`,
+          "",
+          ...lines,
+          "",
           `Subtotal: ${formatINR(totals.subtotal)}`,
-        ];
-
-        if (totals.appliedCoupon && totals.discount > 0) {
-          messageParts.push(`Coupon (${totals.appliedCoupon.code}): -${formatINR(totals.discount)}`);
-        }
-
-        messageParts.push(
-          `Shipping: ${totals.shipping === 0 ? "FREE" : formatINR(totals.shipping)}`,
-          `*Total Payable: ${formatINR(totals.total)}*`,
-          `Payment Method: ${selectedPayment === "UPI" && upiIsLive ? "UPI (screenshot attached)" : "Cash on Delivery (COD)"}`,
-          ``,
-          `*Delivery Details:*`,
+          totals.appliedCoupon ? `Coupon (${totals.appliedCoupon.code}): -${formatINR(totals.discount)}` : null,
+          `Shipping: ${totals.shipping === 0 ? "Free" : formatINR(totals.shipping)}`,
+          `Total: ${formatINR(totals.total)}`,
+          `Payment: ${payMethod === "UPI" && upiOn ? "UPI" : "Cash on Delivery (COD)"}`,
+          "",
           `Name: ${name}`,
           `Phone: ${phone}`,
-          `Pincode: ${pincode}`,
-          `Address: ${address}`,
-          ``,
-          `_Acknowledged: No returns or exchanges. Size checked before ordering._`
-        );
+          `Address: ${address}, ${city}, ${state} - ${pincode}`,
+        ]
+          .filter((x) => x !== null)
+          .join("\n");
 
-        lastWhatsAppOrderUrl = buildWhatsAppUrl(messageParts.join("\n"));
-        window.open(lastWhatsAppOrderUrl, "_blank", "noopener,noreferrer");
-        clearCart();
+        lastOrderUrl = waUrl(msg);
+        window.open(lastOrderUrl, "_blank", "noopener,noreferrer");
+        saveBag([]);
+        saveCoupon("");
         render();
-        showToast("Order ready — confirm in WhatsApp!");
       });
     }
 
@@ -1759,461 +1532,127 @@
   }
 
   /* ------------------------------------------------------------------------
-     13. CONTACT FORM & DROP ALERT NEWSLETTER
+     10. ACCORDIONS, FAQs, ARCHIVE, CONTACT & FOOTER UPDATES
      ------------------------------------------------------------------------ */
-  function initContactForm() {
-    const form = document.getElementById("contact-form");
-    if (!form) return;
-
-    const status = document.getElementById("contact-status");
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = form.name.value.trim();
-      const email = form.email.value.trim();
-      const topic = form.topic ? form.topic.value : "General Question";
-      const message = form.message.value.trim();
-
-      if (!name || !email || !message) {
-        status.textContent = "Please fill in your name, email, and message.";
-        status.style.color = "var(--accent)";
-        status.style.display = "block";
-        return;
-      }
-
-      const waMsg = `Hi Cloutless!\nName: ${name}\nEmail: ${email}\nTopic: ${topic}\nMessage: ${message}`;
-      const waUrl = buildWhatsAppUrl(waMsg);
-
-      status.innerHTML = `Thanks ${escapeHtml(name)}! Your message is ready. <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--whatsapp); text-decoration: underline;">Send instantly on WhatsApp →</a>`;
-      status.style.color = "var(--success)";
-      status.style.display = "block";
-      showToast("Message ready — reply fastest on WhatsApp!");
-      form.reset();
+  function initAccordions(root = document) {
+    root.querySelectorAll(".accordion-trigger").forEach((btn) => {
+      if (btn.dataset.bound === "1") return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", () => {
+        const item = btn.closest(".accordion-item");
+        if (!item) return;
+        const open = item.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(open));
+      });
     });
   }
 
-  function initNewsletterForms() {
-    document.querySelectorAll("[data-newsletter-form]").forEach((form) => {
+  function initFaqs() {
+    const slot = document.getElementById("about-faq");
+    if (!slot || typeof FAQS === "undefined") return;
+    slot.innerHTML = FAQS.map(
+      (f, i) => `
+        <div class="accordion-item ${i === 0 ? "is-open" : ""}">
+          <button type="button" class="accordion-trigger" aria-expanded="${i === 0 ? "true" : "false"}">
+            <span>${escapeHtml(f.q)}</span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="accordion-panel"><p>${escapeHtml(f.a)}</p></div>
+        </div>
+      `
+    ).join("");
+    initAccordions(slot);
+  }
+
+  function initArchive() {
+    const slot = document.getElementById("archive-slot");
+    if (!slot) return;
+    if (typeof ARCHIVE_DROPS === "undefined" || ARCHIVE_DROPS.length === 0) {
+      slot.innerHTML = `
+        <div class="empty-note" style="border-top:0;padding-top:8px;">
+          <p>Past releases will be cataloged here after each drop concludes.</p>
+          <a class="text-link text-link--lower" href="shop.html">view shop</a>
+        </div>
+      `;
+      return;
+    }
+    slot.innerHTML = `
+      <div class="archive-list">
+        ${ARCHIVE_DROPS.map(
+          (d) => `
+            <div class="archive-row">
+              <span class="micro-muted">${escapeHtml(d.season)}</span>
+              <div>
+                <div class="micro-label">${escapeHtml(d.title)}</div>
+                <p style="color:var(--muted);margin-top:4px;">${escapeHtml(d.note || "")}</p>
+              </div>
+              <span class="micro-muted">${escapeHtml(d.date || "")}</span>
+            </div>
+          `
+        ).join("")}
+      </div>
+    `;
+  }
+
+  function initContact() {
+    const form = document.getElementById("contact-form");
+    if (!form) return;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = document.getElementById("contact-error");
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const message = form.message.value.trim();
+      if (!name || !message) {
+        err.textContent = "Please enter your name and message.";
+        return;
+      }
+      err.textContent = "";
+      const text = `Hi Cloutless,\nName: ${name}\nEmail: ${email || "-"}\nMessage: ${message}`;
+      window.open(waUrl(text), "_blank", "noopener,noreferrer");
+      form.reset();
+      showToast("Inquiry ready on WhatsApp");
+    });
+  }
+
+  function initFooterForms() {
+    document.querySelectorAll("[data-updates-form]").forEach((form) => {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const input = form.querySelector('input[type="email"]');
         const email = input ? input.value.trim() : "";
         if (!email || !email.includes("@")) {
-          showToast("Please enter a valid email address");
+          showToast("Enter a valid email address");
           return;
         }
         try {
-          const existing = JSON.parse(localStorage.getItem(DROP_LIST_KEY) || "[]");
-          if (!existing.includes(email)) {
-            existing.push(email);
-            localStorage.setItem(DROP_LIST_KEY, JSON.stringify(existing));
+          const list = JSON.parse(localStorage.getItem(UPDATES_KEY) || "[]");
+          if (!list.includes(email)) {
+            list.push(email);
+            localStorage.setItem(UPDATES_KEY, JSON.stringify(list));
           }
-        } catch {
-          // ignore storage errors
-        }
-        form.reset();
-        showToast("Subscribed — we'll ping you about future drops!");
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     14. FULL-SCREEN IST COUNTDOWN & MIDNIGHT AUTO-UNLOCK REVEAL (SITE_LOCK)
-     ------------------------------------------------------------------------ */
-  function initSiteLockOverlay() {
-    if (typeof SITE_LOCK === "undefined" || !SITE_LOCK || !SITE_LOCK.enabled) {
-      return;
-    }
-
-    const DISMISS_KEY = "cloutless_drop_unlocked_entered_v1";
-    const isDismissible = SITE_LOCK.dismissible !== false;
-    const autoUnlock = SITE_LOCK.autoUnlockAtTarget !== false;
-    const targetMs = Date.parse(SITE_LOCK.targetIso);
-    if (Number.isNaN(targetMs)) return;
-
-    // If visitor already clicked "ENTER STORE →" AFTER midnight in this session, skip
-    // (Never skips before midnight when dismissible === false!)
-    if (isDismissible) {
-      try {
-        if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
-      } catch {
-        // ignore storage errors
-      }
-    } else if (autoUnlock && Date.now() >= targetMs) {
-      try {
-        if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
-      } catch {
-        // ignore storage errors
-      }
-    }
-
-    // Prevent scrolling behind the overlay while active
-    document.documentElement.classList.add("cl-site-locked");
-    document.body.classList.add("cl-site-locked");
-
-    // Track elements we temporarily mark hidden/inert so we restore cleanly on unlock
-    const backgroundEls = Array.from(document.body.children).filter(
-      (el) => el.id !== "cl-lock-backdrop"
-    );
-    const prevAriaHidden = backgroundEls.map((el) => el.getAttribute("aria-hidden"));
-    backgroundEls.forEach((el) => {
-      el.setAttribute("aria-hidden", "true");
-      try {
-        el.inert = true;
-      } catch {
-        // older browsers safely ignore inert
-      }
-    });
-
-    // Avoid duplicate overlays
-    let backdrop = document.getElementById("cl-lock-backdrop");
-    if (backdrop) backdrop.remove();
-
-    const waUrl = buildWhatsAppUrl(
-      SITE_LOCK.whatsappMessage || STORE_CONFIG.vipWhatsAppMessage
-    );
-    const igUrl = STORE_CONFIG.instagramUrl || "https://www.instagram.com/wearcloutless.in/";
-
-    // Deterministic pseudo-random generator for clean, repeatable particle layout
-    function seededRand(seed) {
-      let s = seed >>> 0;
-      return () => {
-        s = (s * 1664525 + 1013904223) >>> 0;
-        return s / 4294967296;
-      };
-    }
-
-    function buildAshMarkup(count = 44) {
-      const r = seededRand(2027);
-      let out = "";
-      for (let i = 0; i < count; i++) {
-        const x = (2 + r() * 96).toFixed(1);
-        const y = (4 + r() * 92).toFixed(1);
-        const sz = [1.6, 2, 2.5, 3][Math.floor(r() * 4)];
-        const op = (0.14 + r() * 0.34).toFixed(2);
-        const dur = (7 + r() * 9).toFixed(1);
-        const delay = (-r() * 14).toFixed(1);
-        const dx = ((r() - 0.5) * 32).toFixed(1);
-        const col = r() < 0.24 ? "#E62E2E" : "#F0ECE4";
-        out += `<span class="cl-ash" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;background:${col};box-shadow:0 0 ${(sz * 2.2).toFixed(1)}px ${col};--op:${op};--dur:${dur}s;--delay:${delay}s;--dx:${dx}px;"></span>`;
-      }
-      return out;
-    }
-
-    function buildSparkBurstMarkup(count = 54) {
-      const r = seededRand(20270101);
-      let out = "";
-      for (let i = 0; i < count; i++) {
-        const ang = r() * Math.PI * 2;
-        const distPct = 18 + r() * 28;
-        const cx = (50 + Math.cos(ang) * distPct).toFixed(1);
-        const cy = (50 + Math.sin(ang) * (distPct * 1.15)).toFixed(1);
-        const len = (10 + r() * 22).toFixed(1);
-        const rot = ((ang * 180) / Math.PI).toFixed(1);
-        const op = (0.4 + r() * 0.5).toFixed(2);
-        const dur = (2.1 + r() * 2.2).toFixed(2);
-        const delay = (-r() * 2.4).toFixed(2);
-        const col = r() < 0.45 ? "#E62E2E" : "#F0ECE4";
-        out += `<span class="cl-spark" style="left:${cx}%;top:${cy}%;width:${len}px;background:linear-gradient(90deg,transparent,${col});--rot:${rot}deg;--op:${op};--dur:${dur}s;--delay:${delay}s;"></span>`;
-      }
-      return out;
-    }
-
-    backdrop = document.createElement("div");
-    backdrop.id = "cl-lock-backdrop";
-    backdrop.className = "cl-lock-backdrop";
-    backdrop.setAttribute("role", "dialog");
-    backdrop.setAttribute("aria-modal", "true");
-    backdrop.setAttribute("aria-label", "Cloutless 2027 DROP-001 Launch Countdown");
-
-    const closeBtnHtml = isDismissible
-      ? `<button type="button" class="cl-lock-close" id="cl-lock-close" aria-label="Close popup">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>`
-      : "";
-
-    const dismissBtnHtml = isDismissible
-      ? `<div><button type="button" class="cl-lock-dismiss" id="cl-lock-dismiss">${escapeHtml(
-          SITE_LOCK.dismissLabel || "Close & Browse Website →"
-        )}</button></div>`
-      : "";
-
-    backdrop.innerHTML = `
-      <div class="cl-lock-grain" aria-hidden="true"></div>
-      <div class="cl-lock-fx" id="cl-lock-fx" aria-hidden="true">${buildAshMarkup(44)}</div>
-      <div class="cl-lock-card" id="cl-lock-card" data-watermark="${escapeHtml(SITE_LOCK.watermark || "01.01.2027")}">
-        ${closeBtnHtml}
-        <div class="cl-lock-badge" id="cl-lock-badge">
-          <span class="cl-lock-pulse" id="cl-lock-dot" aria-hidden="true"></span>
-          <span id="cl-lock-badge-text">${escapeHtml(SITE_LOCK.badge)}</span>
-        </div>
-        <div>
-          <span class="cl-lock-logo" aria-label="Cloutless">CLOUTLESS<span class="ldot" aria-hidden="true"></span></span>
-        </div>
-        <h2 class="cl-lock-title" id="cl-lock-title">${escapeHtml(SITE_LOCK.titleLine1)}<br/>${escapeHtml(SITE_LOCK.titleLine2)}</h2>
-        <p class="cl-lock-sub" id="cl-lock-sub">${escapeHtml(SITE_LOCK.subtitle)}</p>
-
-        <div id="cl-lock-countdown-wrap">
-          <div class="cl-lock-timer" aria-live="off" aria-label="Countdown to 1 January 2027 12:00 AM IST">
-            <div class="cl-lock-unit">
-              <div class="cl-lock-num" id="cl-cd-days">--</div>
-              <span class="cl-lock-lbl">Days</span>
-            </div>
-            <div class="cl-lock-unit">
-              <div class="cl-lock-num" id="cl-cd-hours">--</div>
-              <span class="cl-lock-lbl">Hours</span>
-            </div>
-            <div class="cl-lock-unit">
-              <div class="cl-lock-num" id="cl-cd-mins">--</div>
-              <span class="cl-lock-lbl">Mins</span>
-            </div>
-            <div class="cl-lock-unit">
-              <div class="cl-lock-num" id="cl-cd-secs">--</div>
-              <span class="cl-lock-lbl">Secs</span>
-            </div>
-          </div>
-
-          <div class="cl-lock-arrive">
-            <span>${escapeHtml(SITE_LOCK.arriveHighlight)}</span> &bull; ${escapeHtml(SITE_LOCK.arriveMeta)}
-          </div>
-
-          <div class="cl-lock-actions">
-            <a class="cl-lock-btn cl-lock-btn--primary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.whatsappLabel)}</a>
-            <a class="cl-lock-btn" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.instagramLabel)}</a>
-          </div>
-          ${dismissBtnHtml}
-        </div>
-
-        <div id="cl-lock-unlocked-wrap" style="display:none;">
-          <div class="cl-lock-actions">
-            <button type="button" class="cl-lock-btn cl-lock-btn--enter" id="cl-lock-enter-btn">
-              ${escapeHtml(SITE_LOCK.enterStoreLabel || "Enter Store →")}
-            </button>
-          </div>
-          <div class="cl-lock-actions cl-lock-secondary">
-            <a class="cl-lock-btn cl-lock-btn--sub" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.whatsappDeskLabel || "WhatsApp Desk")}</a>
-            <a class="cl-lock-btn cl-lock-btn--sub" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.instagramShortLabel || "@wearcloutless.in")}</a>
-          </div>
-        </div>
-
-        <div class="cl-lock-foot" id="cl-lock-foot">${escapeHtml(SITE_LOCK.footerNote)}</div>
-      </div>
-    `;
-
-    document.body.appendChild(backdrop);
-
-    let tickTimerId = null;
-    let syncTimerId = null;
-    let closed = false;
-    let unlocked = false;
-
-    function onKeyDown(e) {
-      if (e.key === "Escape" || e.key === "Esc") {
-        if (isDismissible || (autoUnlock && unlocked)) {
-          closeOverlay();
-        } else {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }
-    }
-
-    function onVisibilityChange() {
-      if (!document.hidden && !closed) {
-        syncServerClock();
-        updateCountdown();
-      }
-    }
-
-    function closeOverlay() {
-      if (closed) return;
-      closed = true;
-      if (tickTimerId) clearInterval(tickTimerId);
-      if (syncTimerId) clearInterval(syncTimerId);
-      document.removeEventListener("keydown", onKeyDown, true);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-
-      try {
-        sessionStorage.setItem(DISMISS_KEY, "1");
-      } catch {
-        // ignore storage errors
-      }
-
-      backdrop.classList.add("is-leaving");
-      document.documentElement.classList.remove("cl-site-locked");
-      document.body.classList.remove("cl-site-locked");
-
-      backgroundEls.forEach((el, idx) => {
-        if (prevAriaHidden[idx] === null) {
-          el.removeAttribute("aria-hidden");
-        } else {
-          el.setAttribute("aria-hidden", prevAriaHidden[idx]);
-        }
-        try {
-          el.inert = false;
         } catch {
           // ignore
         }
+        form.reset();
+        showToast("Subscribed to drop updates");
       });
-
-      setTimeout(() => backdrop.remove(), 340);
-    }
-
-    document.addEventListener("keydown", onKeyDown, true);
-
-    if (isDismissible) {
-      const closeBtn = document.getElementById("cl-lock-close");
-      const dismissBtn = document.getElementById("cl-lock-dismiss");
-      if (closeBtn) {
-        closeBtn.addEventListener("click", closeOverlay);
-        closeBtn.focus();
-      }
-      if (dismissBtn) dismissBtn.addEventListener("click", closeOverlay);
-      backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) closeOverlay();
-      });
-    }
-
-    const daysEl = document.getElementById("cl-cd-days");
-    const hoursEl = document.getElementById("cl-cd-hours");
-    const minsEl = document.getElementById("cl-cd-mins");
-    const secsEl = document.getElementById("cl-cd-secs");
-    const titleEl = document.getElementById("cl-lock-title");
-    const subEl = document.getElementById("cl-lock-sub");
-    const badgeEl = document.getElementById("cl-lock-badge");
-    const badgeTxtEl = document.getElementById("cl-lock-badge-text");
-    const dotEl = document.getElementById("cl-lock-dot");
-    const fxEl = document.getElementById("cl-lock-fx");
-    const footEl = document.getElementById("cl-lock-foot");
-    const countdownWrap = document.getElementById("cl-lock-countdown-wrap");
-    const unlockedWrap = document.getElementById("cl-lock-unlocked-wrap");
-    const enterBtn = document.getElementById("cl-lock-enter-btn");
-
-    if (enterBtn) {
-      enterBtn.addEventListener("click", closeOverlay);
-    }
-
-    // Authoritative world-time offset relative to Date.now()
-    // (Synced from same-origin server HTTP Date header — respects CSP 'self'
-    //  so even visitors with an inaccurate phone clock see true India time!)
-    let serverOffsetMs = 0;
-    let lastRenderedSecond = -1;
-
-    function pad2(n) {
-      return String(Math.max(0, Math.floor(n))).padStart(2, "0");
-    }
-
-    function getTrueNowMs() {
-      return Date.now() + serverOffsetMs;
-    }
-
-    function triggerMidnightUnlock() {
-      if (unlocked) return;
-      unlocked = true;
-      backdrop.classList.add("is-unlocked");
-      if (fxEl) fxEl.innerHTML = buildSparkBurstMarkup(54);
-      if (badgeEl) badgeEl.classList.add("cl-lock-badge--live");
-      if (badgeTxtEl) badgeTxtEl.textContent = SITE_LOCK.unlockedBadge || "01.01.2027 // Unlocked Live";
-      if (dotEl) dotEl.classList.add("cl-lock-pulse--white");
-      if (titleEl) {
-        titleEl.innerHTML = `${escapeHtml(SITE_LOCK.arrivedTitleLine1)}<br/><span class="cl-accent">${escapeHtml(
-          SITE_LOCK.arrivedHighlight || "DROP-001"
-        )}</span> ${escapeHtml(SITE_LOCK.arrivedTitleLine2)}`;
-      }
-      if (subEl) subEl.textContent = SITE_LOCK.arrivedSubtitle;
-      if (footEl) footEl.textContent = SITE_LOCK.unlockedFooterNote || SITE_LOCK.footerNote;
-      if (countdownWrap) countdownWrap.style.display = "none";
-      if (unlockedWrap) unlockedWrap.style.display = "block";
-      if (enterBtn) {
-        try {
-          enterBtn.focus();
-        } catch {
-          // ignore focus error
-        }
-      }
-      if (tickTimerId) clearInterval(tickTimerId);
-    }
-
-    function syncServerClock() {
-      if (closed || (location.protocol !== "https:" && location.protocol !== "http:")) {
-        return;
-      }
-      const reqStart = Date.now();
-      fetch(window.location.href.split("#")[0], {
-        method: "HEAD",
-        cache: "no-store",
-      })
-        .then((res) => {
-          if (closed) return;
-          const dateHeader = res.headers.get("Date");
-          if (!dateHeader) return;
-          const serverMs = Date.parse(dateHeader);
-          if (Number.isNaN(serverMs)) return;
-          const rttHalf = (Date.now() - reqStart) / 2;
-          serverOffsetMs = serverMs + 500 + rttHalf - Date.now();
-          lastRenderedSecond = -1;
-          updateCountdown();
-        })
-        .catch(() => {
-          // Offline / blocked HEAD — safely continue using UTC Date.now()
-        });
-    }
-
-    function updateCountdown() {
-      if (closed) return;
-      const remainingMs = targetMs - getTrueNowMs();
-
-      if (remainingMs <= 0) {
-        if (daysEl) daysEl.textContent = "00";
-        if (hoursEl) hoursEl.textContent = "00";
-        if (minsEl) minsEl.textContent = "00";
-        if (secsEl) secsEl.textContent = "00";
-        // Respect server-synced clock before unlocking if autoUnlock enabled
-        if (autoUnlock) triggerMidnightUnlock();
-        return;
-      }
-
-      const totalSec = Math.floor(remainingMs / 1000);
-      if (totalSec === lastRenderedSecond) return;
-      lastRenderedSecond = totalSec;
-
-      const days = Math.floor(totalSec / 86400);
-      const hours = Math.floor((totalSec % 86400) / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-
-      if (daysEl) daysEl.textContent = pad2(days);
-      if (hoursEl) hoursEl.textContent = pad2(hours);
-      if (minsEl) minsEl.textContent = pad2(mins);
-      if (secsEl) secsEl.textContent = pad2(secs);
-    }
-
-    // Immediate first paint, drift-free 250ms loop, and server clock sync
-    updateCountdown();
-    syncServerClock();
-    tickTimerId = setInterval(updateCountdown, 250);
-    syncTimerId = setInterval(syncServerClock, 300000);
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    });
   }
 
   /* ------------------------------------------------------------------------
-     15. BOOT ON DOM READY
+     11. BOOT
      ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
-    hydrateStoreConfig();
-    highlightActiveNav();
-    initMobileDrawer();
-    updateCartBadges();
-    initAccordions();
-    initNewsletterForms();
-    initHomePage();
-    initShopPage();
+    initHeaderChrome();
+    initHome();
+    initShop();
     initProductPage();
-    initCartPage();
-    initContactForm();
-    renderFaqs("about-faq-list");
-    renderFaqs("contact-faq-list", 4);
-    initSiteLockOverlay();
+    initCheckoutPage();
+    initAccordions();
+    initFaqs();
+    initArchive();
+    initContact();
+    initFooterForms();
   });
 })();

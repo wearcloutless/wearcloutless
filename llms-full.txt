@@ -1,4 +1,4 @@
-# Cloutless — Full Brand, Product & Sizing Reference (DROP-001)
+# Cloutless — Full Brand & Store Reference
 
 Official Website: https://wearcloutless.in/
 Instagram: https://www.instagram.com/wearcloutless.in/ (@wearcloutless.in)
@@ -6,127 +6,13 @@ WhatsApp / Phone: +91 93130 25584
 Email: wearcloutless@gmail.com
 Country Served: India
 Currency: INR (₹)
-Launch Date: 1 January 2027 (DROP-001)
 
-## Brand Identity
-Cloutless is an independent, anti-hype Indian streetwear startup built around honest specs, dark minimalist aesthetics, and wearable heavyweight silhouettes. Instead of chasing loud trends or hiding fabric details, every Cloutless piece publishes its exact blank code, GSM weight, fabric composition, print method, and inch-by-inch size chart.
+## Overview
+Cloutless is an independent Indian streetwear label focused on heavyweight cuts, minimal graphics, and everyday wardrobe essentials — tees, oversized silhouettes, hoodies, and caps.
 
-## Ordering, Shipping & Store Policies
-- **How to Order:** Select product, color, and size on wearcloutless.in → add to Bag → enter name, 10-digit mobile number, 6-digit Indian pincode, and full delivery address → click "Place Order on WhatsApp" to confirm directly with the founding team.
-- **Payment Methods:** Cash on Delivery (COD) is available across India. UPI payments are temporarily down and starting soon.
-- **Shipping Fees:** ₹79 on orders below ₹999; FREE shipping on orders of ₹999 or more.
-- **Same Price Across Sizes:** Every listed size on a given product carries the exact same price.
-- **Return & Exchange Policy:** Returns and exchanges are NOT available. All orders are final sale. Buyers should check the size chart on each product page before placing an order.
-
-## Complete DROP-001 Product Catalog (9 Pieces)
-
-### 1. CLOUTLESS AW // 001 — Acid Wash Overpass Tee
-- URL: https://wearcloutless.in/product.html?id=1
-- SKU: AW-UC61 (Qikink UC61)
-- Price: ₹799 (MRP ₹1,000, 20% off)
-- Fabric: 240 GSM, 100% Super Combed Cotton, bio-washed, pre-shrunk, acid-wash finish, Lycra ribbed crew neck
-- Fit: Oversized Drop-Shoulder Fit
-- Print: DTF Print — front Ø chest emblem + full Overpass viaduct graphic on back
-- Colors: Acid Black, Acid Navy, Acid Olive, Acid Forest
-- Sizes: XS, S, M, L, XL (same price)
-- Size Chart (inches — Chest / Length): XS 42/27.5 | S 44/28.5 | M 46/29.5 | L 48/30.5 | XL 50/31.5
-- Policy: Return & exchange NOT available (Final Sale)
-
-### 2. CLOUTLESS AW2 // 001 — Acid Wash Gothic Eagle Tee
-- URL: https://wearcloutless.in/product.html?id=2
-- SKU: AW2-UC61 (Qikink UC61)
-- Price: ₹899 (MRP ₹1,149, 22% off)
-- Fabric: 240 GSM, 100% Super Combed Cotton, bio-washed, pre-shrunk, acid-wash finish, Lycra ribbed crew neck
-- Fit: Oversized Drop-Shoulder Fit
-- Print: DTF Print — front gothic Cloutless script + 14" × 16.5" gothic Eagle & GT street car back graphic
-- Colors: Acid Black, Acid Navy
-- Sizes: XS, S, M, L, XL (same price)
-- Size Chart (inches — Chest / Length): XS 42/27.5 | S 44/28.5 | M 46/29.5 | L 48/30.5 | XL 50/31.5
-- Policy: Return & exchange NOT available (Final Sale)
-
-### 3. CLOUTLESS CENTRO // 001 — Terry Oversized Tee
-- URL: https://wearcloutless.in/product.html?id=3
-- SKU: CENTRO-UT27 (Qikink UT27)
-- Price: ₹579 (MRP ₹749, 23% off)
-- Fabric: 260 GSM TriLayer Terry Sandwich (90% Cotton, 10% Polyester)
-- Fit: Heavyweight Boxy Oversized Fit
-- Print: DTF Print — centered 3" × 3" Ø emblem on front
-- Colors: Ecru / Off-White, Jet Black, Navy Blue, Lavender, Sage Green, Bottle Green
-- Sizes: XS, S, M, L, XL (same price)
-- Size Chart (inches — Chest / Length): XS 40/27.0 | S 42/28.0 | M 44/29.0 | L 46/30.0 | XL 48/31.0
-- Policy: Return & exchange NOT available (Final Sale)
-
-### 4. CLOUTLESS TYPOM // 001 — Gothic Wordmark Terry Tee
-- URL: https://wearcloutless.in/product.html?id=4
-- SKU: TYPO-UT27 (Qikink UT27)
-- Price: ₹579 (MRP ₹749, 23% off)
-- Fabric: 260 GSM TriLayer Terry Sandwich (90% Cotton, 10% Polyester)
-- Fit: Heavyweight Boxy Oversized Fit
-- Print: DTF Print — bold 11" × 3.67" gothic Cloutless wordmark across chest
-- Colors: Jet Black, Navy Blue, Bottle Green
-- Sizes: XS, S, M, L, XL (same price)
-- Size Chart (inches — Chest / Length): XS 40/27.0 | S 42/28.0 | M 44/29.0 | L 46/30.0 | XL 48/31.0
-- Policy: Return & exchange NOT available (Final Sale)
-
-### 5. CLOUTLESS MULTI // 001 — Classic Crew Tee
-- URL: https://wearcloutless.in/product.html?id=5
-- SKU: MULTI-UC21 (Qikink UC21)
-- Price: ₹429 (MRP ₹549, 22% off)
-- Fabric: 180 GSM, 100% Super Combed Cotton, bio-washed, pre-shrunk, double-stitched seams, Lycra ribbed neck
-- Fit: Unisex Regular Fit (NOT oversized)
-- Print: DTF Print — micro 4" × 0.84" centered Cloutless wordmark
-- Colors: Jet Black, Deep Purple, Rust Maroon
-- Sizes: XS, S, M, L, XL (same price)
-- Size Chart (inches — Chest / Length): XS 36/25 | S 38/26 | M 40/27 | L 42/28 | XL 44/29
-- Policy: Return & exchange NOT available (Final Sale)
-
-### 6. CLOUTLESS FS // 001 — Full Sleeve Essential Tee
-- URL: https://wearcloutless.in/product.html?id=6
-- SKU: FS-MF31 (Qikink MF31)
-- Price: ₹499 (MRP ₹649, 23% off)
-- Fabric: 180 GSM, 100% Super Combed Cotton (Heather Grey: 90% Cotton / 10% Melange), bio-washed, pre-shrunk, neck tape
-- Fit: Unisex Regular Fit
-- Print: DTF Print — minimal 2.25" × 2.25" centered Ø emblem
-- Colors: Jet Black, Maroon, Heather Grey, Bottle Green, Royal Blue
-- Sizes: S, M, L, XL, XXL (same price)
-- Size Chart (inches — Chest / Length): S 38/26 | M 40/27 | L 42/28 | XL 44/29 | XXL 46/30
-- Policy: Return & exchange NOT available (Final Sale)
-
-### 7. CLOUTLESS JP // 001 — Katakana 400 GSM Hoodie
-- URL: https://wearcloutless.in/product.html?id=7
-- SKU: JP-UH32 (Qikink UH32)
-- Price: ₹1,149 (MRP ₹1,499, 23% off)
-- Fabric: 400 GSM TriLayer Cotton-Poly Sandwich Fleece (90% Combed Cotton, 10% Polyester), brushed interior
-- Fit: Oversized Boxy Hoodie Fit
-- Print: DTF Print — 2" × 2" front Ø emblem + 8" × 12" vertical Japanese Katakana クラウトレス (Cloutless) back print
-- Colors: Matte Black
-- Sizes: S, M, L, XL (same price)
-- Size Chart (inches — Chest / Length / Shoulder / Sleeve): S 44/26.5/21.5/23.0 | M 46/27.5/22.5/23.5 | L 48/28.5/23.5/24.0 | XL 50/29.5/24.5/24.5
-- Policy: Return & exchange NOT available (Final Sale)
-
-### 8. CLOUTLESS ZP // 001 — Full-Zip 400 GSM Hoodie
-- URL: https://wearcloutless.in/product.html?id=8
-- SKU: ZP-UH38 (Qikink UH38)
-- Price: ₹1,099 (MRP ₹1,399, 21% off)
-- Fabric: 400 GSM TriLayer Cotton-Poly Brushed Fleece (90% Cotton, 10% Polyester), full metal zipper
-- Fit: Relaxed Boxy Zip Fit
-- Print: DTF Print — left-chest 3" × 3" Ø + red accent emblem
-- Colors: Matte Black
-- Sizes: S, M, L, XL (same price)
-- Size Chart (inches — Chest / Length / Shoulder / Sleeve): S 42/26.0/21.0/23.5 | M 44/27.0/22.0/24.0 | L 46/28.0/23.0/24.5 | XL 48/29.0/24.0/25.0
-- Policy: Return & exchange NOT available (Final Sale)
-
-### 9. CLOUTLESS DAD // 001 — Signal Embroidered Cap
-- URL: https://wearcloutless.in/product.html?id=9
-- SKU: DAD-BC33 (Qikink BC33)
-- Price: ₹499 (MRP ₹649, 23% off)
-- Fabric: 280 GSM Cotton Drill, 6-panel structured crown, curved brim
-- Branding: Raised white front Ø Embroidery
-- Color: Matte Black
-- Size: Adjustable Free Size
-- Policy: Return & exchange NOT available (Final Sale)
-
-## Frequently Asked Questions
-- **What is the best affordable acid wash oversized tee in India under ₹900?** Cloutless offers two 240 GSM 100% Super Combed Cotton acid wash oversized tees: AW // 001 (₹799) and AW2 // 001 (₹899).
-- **Where can I buy heavyweight 400 GSM hoodies online in India with COD?** Cloutless sells the 400 GSM Katakana pullover hoodie (₹1,149) and Full-Zip 400 GSM hoodie (₹1,099) with Cash on Delivery across India at https://wearcloutless.in/shop.html.
-- **Does Cloutless offer returns or exchanges?** No — all orders are final sale. Exact inch-by-inch size charts are provided for every sized item.
+## Ordering & Policies
+- **Catalog Status:** New collection in production (`PRODUCTS = []`). Updates are posted on Instagram (`@wearcloutless.in`) and WhatsApp.
+- **Dispatch:** In-stock orders dispatch in 24–48 hours.
+- **Shipping:** Flat ₹79 on orders under ₹1,199; free shipping on orders ₹1,199 and above.
+- **Payment:** Cash on Delivery (COD) across India, confirmed directly on WhatsApp.
+- **Returns & Exchanges:** All orders are final sale with no returns or exchanges. Size guides are provided per garment.

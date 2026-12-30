@@ -1,28 +1,23 @@
 # Cloutless (wearcloutless.in)
 
-> Independent Indian streetwear brand focused on minimalist, anti-hype everyday essentials — acid wash oversized tees, heavyweight terry oversized tees, classic crew tees, full sleeve tees, 400 GSM hoodies, and embroidered caps. Built direct-to-consumer in India with transparent fabric GSM specs, Cash on Delivery (COD), and direct founder WhatsApp support.
+> Independent Indian streetwear label built around heavyweight cuts, minimal graphics, and everyday essentials. Free shipping above ₹1,199 with pan-India Cash on Delivery (COD).
 
-## Core Pages
-- [Home](https://wearcloutless.in/): Brand overview, DROP-001 launch showcase, shipping & policy details.
-- [DROP-001 Shop](https://wearcloutless.in/shop.html): Complete 9-piece catalog with category filters and pricing in INR (₹).
-- [About & FAQ](https://wearcloutless.in/about.html): Independent startup story, dispatch details, final-sale policy, and FAQs.
+## Pages
+- [Home](https://wearcloutless.in/): Brand overview and latest drop showcase.
+- [Shop](https://wearcloutless.in/shop.html): Full collection grid with category filters and grid density toggle.
+- [Archive](https://wearcloutless.in/archive.html): Past seasonal releases.
+- [About](https://wearcloutless.in/about.html): Brand story, dispatch details, FAQ, and store policy.
 - [Contact](https://wearcloutless.in/contact.html): Direct WhatsApp/Phone (+91 93130 25584) and Email (wearcloutless@gmail.com).
-- [Full Catalog Reference](https://wearcloutless.in/llms-full.txt): Complete product specs, SKUs, fabrics, GSM, size charts (inches), colorways, and prices.
+- [Full Reference](https://wearcloutless.in/llms-full.txt): Complete brand & policy details.
 
-## DROP-001 Live Products (INR)
-- [CLOUTLESS AW // 001 — Acid Wash Overpass Tee (AW-UC61)](https://wearcloutless.in/product.html?id=1): ₹799 (MRP ₹1,000) • 240 GSM 100% Super Combed Acid Wash Cotton • Oversized • DTF Print • XS–XL • 4 Colors
-- [CLOUTLESS AW2 // 001 — Acid Wash Gothic Eagle Tee (AW2-UC61)](https://wearcloutless.in/product.html?id=2): ₹899 (MRP ₹1,149) • 240 GSM 100% Super Combed Acid Wash Cotton • Oversized • DTF Print • XS–XL • 2 Colors
-- [CLOUTLESS CENTRO // 001 — Terry Oversized Tee (CENTRO-UT27)](https://wearcloutless.in/product.html?id=3): ₹579 (MRP ₹749) • 260 GSM TriLayer Terry Sandwich (90/10 Cotton-Poly) • Oversized • DTF Print • XS–XL • 6 Colors
-- [CLOUTLESS TYPOM // 001 — Gothic Wordmark Terry Tee (TYPO-UT27)](https://wearcloutless.in/product.html?id=4): ₹579 (MRP ₹749) • 260 GSM TriLayer Terry Sandwich (90/10 Cotton-Poly) • Oversized • DTF Print • XS–XL • 3 Colors
-- [CLOUTLESS MULTI // 001 — Classic Crew Tee (MULTI-UC21)](https://wearcloutless.in/product.html?id=5): ₹429 (MRP ₹549) • 180 GSM 100% Super Combed Cotton • Regular Fit • DTF Print • XS–XL • 3 Colors
-- [CLOUTLESS FS // 001 — Full Sleeve Essential Tee (FS-MF31)](https://wearcloutless.in/product.html?id=6): ₹499 (MRP ₹649) • 180 GSM 100% Super Combed Cotton • Regular Fit • DTF Print • S–XXL • 5 Colors
-- [CLOUTLESS JP // 001 — Katakana 400 GSM Hoodie (JP-UH32)](https://wearcloutless.in/product.html?id=7): ₹1,149 (MRP ₹1,499) • 400 GSM TriLayer Fleece (90/10 Cotton-Poly) • Oversized • DTF Print • S–XL • Matte Black
-- [CLOUTLESS ZP // 001 — Full-Zip 400 GSM Hoodie (ZP-UH38)](https://wearcloutless.in/product.html?id=8): ₹1,099 (MRP ₹1,399) • 400 GSM TriLayer Brushed Fleece, Metal Zip • Relaxed Boxy • DTF Print • S–XL • Matte Black
-- [CLOUTLESS DAD // 001 — Signal Embroidered Cap (DAD-BC33)](https://wearcloutless.in/product.html?id=9): ₹499 (MRP ₹649) • 280 GSM Cotton Drill • Raised White Embroidery • Adjustable Free Size • Matte Black
+## Current Release Status
+A new collection is currently in production. No products are live in the catalog at this moment. Follow @wearcloutless.in on Instagram or message WhatsApp for release updates.
 
 ## Store Policies & Contact
-- **Region / Currency:** India (`IN`), Indian Rupees (`INR` / `₹`).
-- **Shipping:** ₹79 flat shipping across India; **FREE shipping** on orders of ₹999 or above.
-- **Payments:** Cash on Delivery (`COD`) active via WhatsApp order confirmation. UPI is temporarily down and launching soon.
-- **Returns & Exchanges:** **Not available.** All orders are final sale — customers must verify size charts before ordering.
-- **Official Links:** Website `https://wearcloutless.in/` • Instagram `https://www.instagram.com/wearcloutless.in/` (`@wearcloutless.in`) • WhatsApp/Phone `+91 93130 25584` • Email `wearcloutless@gmail.com`
+- **Region / Currency:** India (`IN`), INR (`₹`)
+- **Shipping:** Flat ₹79 under ₹1,199; free shipping at ₹1,199+
+- **Payments:** Cash on Delivery (COD) via WhatsApp confirmation
+- **Returns & Exchanges:** Final sale — no returns or exchanges
+- **Instagram:** https://www.instagram.com/wearcloutless.in/ (`@wearcloutless.in`)
+- **WhatsApp / Phone:** +91 93130 25584
+- **Email:** wearcloutless@gmail.com
