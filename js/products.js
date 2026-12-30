@@ -51,33 +51,32 @@ const STORE_CONFIG = {
 };
 
 /* --------------------------------------------------------------------------
-   SITE LOCK OVERLAY (Dismissible Drop 001 Rebuild Countdown)
+   SITE LOCK OVERLAY (Unclosable Drop 001 Rebuild Countdown)
    --------------------------------------------------------------------------
-   - Everything behind this popup (products, pages, cart, size charts) stays
-     100% untouched. Visitors can close it via the X button, backdrop click,
-     Escape key, or "Close & Browse Website →" button (remembered per session).
-   - To REMOVE this popup completely later, set `enabled: false` and push.
+   - Everything behind this popup (all 9 DROP-001 products, pages, cart, size
+     charts) stays 100% untouched, hidden behind an opaque dark backdrop.
+   - To unlock later, set `enabled: false` (or `dismissible: true`) and push.
    - Target timestamp uses explicit +05:30 offset (exact India Standard Time)
      and automatically syncs to authoritative HTTP server Date header.
    -------------------------------------------------------------------------- */
 const SITE_LOCK = {
   enabled: true,
-  dismissible: true,
+  dismissible: false,
   targetIso: "2027-01-01T00:00:00+05:30",
   badge: "Rebuilding Drop 001",
   titleLine1: "Something Bigger",
   titleLine2: "Is Coming.",
   subtitle:
-    "We are recreating DROP 001 from the ground up to bring you something louder and sharper. Browse the live DROP-001 lineup anytime by closing this popup.",
+    "We are recreating DROP 001 from the ground up to bring you something louder and sharper. Everything behind the curtain stays locked until midnight.",
   arriveHighlight: "New Collection Arrives",
   arriveMeta: "01 Jan 2027 • 12:00 AM IST",
   arrivedTitleLine1: "New Collection",
   arrivedTitleLine2: "Arrives.",
   arrivedSubtitle:
-    "The countdown to 01 January 2027 IST is complete. Close this popup to browse DROP-001 or reach us on WhatsApp.",
+    "The countdown to 01 January 2027 IST is complete. Final launch checks are underway — follow WhatsApp and Instagram for the unlock.",
   whatsappLabel: "WhatsApp Updates",
   whatsappMessage:
-    "Hi Cloutless! Please notify me on WhatsApp about DROP-001 and the 1 January 2027 launch.",
+    "Hi Cloutless! Please notify me on WhatsApp as soon as DROP-001 unlocks on 1 January 2027.",
   instagramLabel: "Follow @cloutless.in",
   dismissLabel: "Close & Browse Website →",
   footerNote: "wearcloutless.in • No noise. Just Drop-001.",
