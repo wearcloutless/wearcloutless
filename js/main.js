@@ -1778,34 +1778,40 @@
   }
 
   /* ------------------------------------------------------------------------
-     14. FULL-SCREEN IST COUNTDOWN POPUP (Controlled via SITE_LOCK)
+     14. FULL-SCREEN IST COUNTDOWN & MIDNIGHT AUTO-UNLOCK REVEAL (SITE_LOCK)
      ------------------------------------------------------------------------ */
   function initSiteLockOverlay() {
     if (typeof SITE_LOCK === "undefined" || !SITE_LOCK || !SITE_LOCK.enabled) {
       return;
     }
 
-    const DISMISS_KEY = "cloutless_drop_popup_dismissed_v1";
+    const DISMISS_KEY = "cloutless_drop_unlocked_entered_v1";
     const isDismissible = SITE_LOCK.dismissible !== false;
+    const autoUnlock = SITE_LOCK.autoUnlockAtTarget !== false;
+    const targetMs = Date.parse(SITE_LOCK.targetIso);
+    if (Number.isNaN(targetMs)) return;
 
+    // If visitor already clicked "ENTER STORE →" AFTER midnight in this session, skip
+    // (Never skips before midnight when dismissible === false!)
     if (isDismissible) {
       try {
-        if (sessionStorage.getItem(DISMISS_KEY) === "1") {
-          return;
-        }
+        if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
+      } catch {
+        // ignore storage errors
+      }
+    } else if (autoUnlock && Date.now() >= targetMs) {
+      try {
+        if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
       } catch {
         // ignore storage errors
       }
     }
 
-    const targetMs = Date.parse(SITE_LOCK.targetIso);
-    if (Number.isNaN(targetMs)) return;
-
-    // Prevent scrolling behind the popup while open
+    // Prevent scrolling behind the overlay while active
     document.documentElement.classList.add("cl-site-locked");
     document.body.classList.add("cl-site-locked");
 
-    // Track elements we temporarily mark hidden/inert so we restore cleanly on close
+    // Track elements we temporarily mark hidden/inert so we restore cleanly on unlock
     const backgroundEls = Array.from(document.body.children).filter(
       (el) => el.id !== "cl-lock-backdrop"
     );
@@ -1828,12 +1834,57 @@
     );
     const igUrl = STORE_CONFIG.instagramUrl || "https://www.instagram.com/wearcloutless.in/";
 
+    // Deterministic pseudo-random generator for clean, repeatable particle layout
+    function seededRand(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function buildAshMarkup(count = 44) {
+      const r = seededRand(2027);
+      let out = "";
+      for (let i = 0; i < count; i++) {
+        const x = (2 + r() * 96).toFixed(1);
+        const y = (4 + r() * 92).toFixed(1);
+        const sz = [1.6, 2, 2.5, 3][Math.floor(r() * 4)];
+        const op = (0.14 + r() * 0.34).toFixed(2);
+        const dur = (7 + r() * 9).toFixed(1);
+        const delay = (-r() * 14).toFixed(1);
+        const dx = ((r() - 0.5) * 32).toFixed(1);
+        const col = r() < 0.24 ? "#E62E2E" : "#F0ECE4";
+        out += `<span class="cl-ash" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;background:${col};box-shadow:0 0 ${(sz * 2.2).toFixed(1)}px ${col};--op:${op};--dur:${dur}s;--delay:${delay}s;--dx:${dx}px;"></span>`;
+      }
+      return out;
+    }
+
+    function buildSparkBurstMarkup(count = 54) {
+      const r = seededRand(20270101);
+      let out = "";
+      for (let i = 0; i < count; i++) {
+        const ang = r() * Math.PI * 2;
+        const distPct = 18 + r() * 28;
+        const cx = (50 + Math.cos(ang) * distPct).toFixed(1);
+        const cy = (50 + Math.sin(ang) * (distPct * 1.15)).toFixed(1);
+        const len = (10 + r() * 22).toFixed(1);
+        const rot = ((ang * 180) / Math.PI).toFixed(1);
+        const op = (0.4 + r() * 0.5).toFixed(2);
+        const dur = (2.1 + r() * 2.2).toFixed(2);
+        const delay = (-r() * 2.4).toFixed(2);
+        const col = r() < 0.45 ? "#E62E2E" : "#F0ECE4";
+        out += `<span class="cl-spark" style="left:${cx}%;top:${cy}%;width:${len}px;background:linear-gradient(90deg,transparent,${col});--rot:${rot}deg;--op:${op};--dur:${dur}s;--delay:${delay}s;"></span>`;
+      }
+      return out;
+    }
+
     backdrop = document.createElement("div");
     backdrop.id = "cl-lock-backdrop";
     backdrop.className = "cl-lock-backdrop";
     backdrop.setAttribute("role", "dialog");
     backdrop.setAttribute("aria-modal", "true");
-    backdrop.setAttribute("aria-label", "Drop 001 Rebuild Countdown");
+    backdrop.setAttribute("aria-label", "Cloutless 2027 DROP-001 Launch Countdown");
 
     const closeBtnHtml = isDismissible
       ? `<button type="button" class="cl-lock-close" id="cl-lock-close" aria-label="Close popup">
@@ -1850,11 +1901,13 @@
       : "";
 
     backdrop.innerHTML = `
-      <div class="cl-lock-card">
+      <div class="cl-lock-grain" aria-hidden="true"></div>
+      <div class="cl-lock-fx" id="cl-lock-fx" aria-hidden="true">${buildAshMarkup(44)}</div>
+      <div class="cl-lock-card" id="cl-lock-card" data-watermark="${escapeHtml(SITE_LOCK.watermark || "01.01.2027")}">
         ${closeBtnHtml}
-        <div class="cl-lock-badge">
-          <span class="cl-lock-pulse" aria-hidden="true"></span>
-          <span>${escapeHtml(SITE_LOCK.badge)}</span>
+        <div class="cl-lock-badge" id="cl-lock-badge">
+          <span class="cl-lock-pulse" id="cl-lock-dot" aria-hidden="true"></span>
+          <span id="cl-lock-badge-text">${escapeHtml(SITE_LOCK.badge)}</span>
         </div>
         <div>
           <span class="cl-lock-logo" aria-label="Cloutless">CLOUTLESS<span class="ldot" aria-hidden="true"></span></span>
@@ -1862,36 +1915,50 @@
         <h2 class="cl-lock-title" id="cl-lock-title">${escapeHtml(SITE_LOCK.titleLine1)}<br/>${escapeHtml(SITE_LOCK.titleLine2)}</h2>
         <p class="cl-lock-sub" id="cl-lock-sub">${escapeHtml(SITE_LOCK.subtitle)}</p>
 
-        <div class="cl-lock-timer" aria-live="off" aria-label="Countdown to 1 January 2027 12:00 AM IST">
-          <div class="cl-lock-unit">
-            <div class="cl-lock-num" id="cl-cd-days">--</div>
-            <span class="cl-lock-lbl">Days</span>
+        <div id="cl-lock-countdown-wrap">
+          <div class="cl-lock-timer" aria-live="off" aria-label="Countdown to 1 January 2027 12:00 AM IST">
+            <div class="cl-lock-unit">
+              <div class="cl-lock-num" id="cl-cd-days">--</div>
+              <span class="cl-lock-lbl">Days</span>
+            </div>
+            <div class="cl-lock-unit">
+              <div class="cl-lock-num" id="cl-cd-hours">--</div>
+              <span class="cl-lock-lbl">Hours</span>
+            </div>
+            <div class="cl-lock-unit">
+              <div class="cl-lock-num" id="cl-cd-mins">--</div>
+              <span class="cl-lock-lbl">Mins</span>
+            </div>
+            <div class="cl-lock-unit">
+              <div class="cl-lock-num" id="cl-cd-secs">--</div>
+              <span class="cl-lock-lbl">Secs</span>
+            </div>
           </div>
-          <div class="cl-lock-unit">
-            <div class="cl-lock-num" id="cl-cd-hours">--</div>
-            <span class="cl-lock-lbl">Hours</span>
+
+          <div class="cl-lock-arrive">
+            <span>${escapeHtml(SITE_LOCK.arriveHighlight)}</span> &bull; ${escapeHtml(SITE_LOCK.arriveMeta)}
           </div>
-          <div class="cl-lock-unit">
-            <div class="cl-lock-num" id="cl-cd-mins">--</div>
-            <span class="cl-lock-lbl">Mins</span>
+
+          <div class="cl-lock-actions">
+            <a class="cl-lock-btn cl-lock-btn--primary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.whatsappLabel)}</a>
+            <a class="cl-lock-btn" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.instagramLabel)}</a>
           </div>
-          <div class="cl-lock-unit">
-            <div class="cl-lock-num" id="cl-cd-secs">--</div>
-            <span class="cl-lock-lbl">Secs</span>
+          ${dismissBtnHtml}
+        </div>
+
+        <div id="cl-lock-unlocked-wrap" style="display:none;">
+          <div class="cl-lock-actions">
+            <button type="button" class="cl-lock-btn cl-lock-btn--enter" id="cl-lock-enter-btn">
+              ${escapeHtml(SITE_LOCK.enterStoreLabel || "Enter Store →")}
+            </button>
+          </div>
+          <div class="cl-lock-actions cl-lock-secondary">
+            <a class="cl-lock-btn cl-lock-btn--sub" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.whatsappDeskLabel || "WhatsApp Desk")}</a>
+            <a class="cl-lock-btn cl-lock-btn--sub" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.instagramShortLabel || "@wearcloutless.in")}</a>
           </div>
         </div>
 
-        <div class="cl-lock-arrive">
-          <span>${escapeHtml(SITE_LOCK.arriveHighlight)}</span> &bull; ${escapeHtml(SITE_LOCK.arriveMeta)}
-        </div>
-
-        <div class="cl-lock-actions">
-          <a class="cl-lock-btn cl-lock-btn--primary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.whatsappLabel)}</a>
-          <a class="cl-lock-btn" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE_LOCK.instagramLabel)}</a>
-        </div>
-        ${dismissBtnHtml}
-
-        <div class="cl-lock-foot">${escapeHtml(SITE_LOCK.footerNote)}</div>
+        <div class="cl-lock-foot" id="cl-lock-foot">${escapeHtml(SITE_LOCK.footerNote)}</div>
       </div>
     `;
 
@@ -1900,10 +1967,11 @@
     let tickTimerId = null;
     let syncTimerId = null;
     let closed = false;
+    let unlocked = false;
 
     function onKeyDown(e) {
       if (e.key === "Escape" || e.key === "Esc") {
-        if (isDismissible) {
+        if (isDismissible || (autoUnlock && unlocked)) {
           closeOverlay();
         } else {
           e.preventDefault();
@@ -1927,6 +1995,13 @@
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("visibilitychange", onVisibilityChange);
 
+      try {
+        sessionStorage.setItem(DISMISS_KEY, "1");
+      } catch {
+        // ignore storage errors
+      }
+
+      backdrop.classList.add("is-leaving");
       document.documentElement.classList.remove("cl-site-locked");
       document.body.classList.remove("cl-site-locked");
 
@@ -1943,13 +2018,7 @@
         }
       });
 
-      backdrop.remove();
-
-      try {
-        sessionStorage.setItem(DISMISS_KEY, "1");
-      } catch {
-        // ignore storage errors
-      }
+      setTimeout(() => backdrop.remove(), 340);
     }
 
     document.addEventListener("keydown", onKeyDown, true);
@@ -1961,9 +2030,7 @@
         closeBtn.addEventListener("click", closeOverlay);
         closeBtn.focus();
       }
-      if (dismissBtn) {
-        dismissBtn.addEventListener("click", closeOverlay);
-      }
+      if (dismissBtn) dismissBtn.addEventListener("click", closeOverlay);
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) closeOverlay();
       });
@@ -1975,13 +2042,24 @@
     const secsEl = document.getElementById("cl-cd-secs");
     const titleEl = document.getElementById("cl-lock-title");
     const subEl = document.getElementById("cl-lock-sub");
+    const badgeEl = document.getElementById("cl-lock-badge");
+    const badgeTxtEl = document.getElementById("cl-lock-badge-text");
+    const dotEl = document.getElementById("cl-lock-dot");
+    const fxEl = document.getElementById("cl-lock-fx");
+    const footEl = document.getElementById("cl-lock-foot");
+    const countdownWrap = document.getElementById("cl-lock-countdown-wrap");
+    const unlockedWrap = document.getElementById("cl-lock-unlocked-wrap");
+    const enterBtn = document.getElementById("cl-lock-enter-btn");
+
+    if (enterBtn) {
+      enterBtn.addEventListener("click", closeOverlay);
+    }
 
     // Authoritative world-time offset relative to Date.now()
     // (Synced from same-origin server HTTP Date header — respects CSP 'self'
     //  so even visitors with an inaccurate phone clock see true India time!)
     let serverOffsetMs = 0;
     let lastRenderedSecond = -1;
-    let arrivedStateApplied = false;
 
     function pad2(n) {
       return String(Math.max(0, Math.floor(n))).padStart(2, "0");
@@ -1989,6 +2067,33 @@
 
     function getTrueNowMs() {
       return Date.now() + serverOffsetMs;
+    }
+
+    function triggerMidnightUnlock() {
+      if (unlocked) return;
+      unlocked = true;
+      backdrop.classList.add("is-unlocked");
+      if (fxEl) fxEl.innerHTML = buildSparkBurstMarkup(54);
+      if (badgeEl) badgeEl.classList.add("cl-lock-badge--live");
+      if (badgeTxtEl) badgeTxtEl.textContent = SITE_LOCK.unlockedBadge || "01.01.2027 // Unlocked Live";
+      if (dotEl) dotEl.classList.add("cl-lock-pulse--white");
+      if (titleEl) {
+        titleEl.innerHTML = `${escapeHtml(SITE_LOCK.arrivedTitleLine1)}<br/><span class="cl-accent">${escapeHtml(
+          SITE_LOCK.arrivedHighlight || "DROP-001"
+        )}</span> ${escapeHtml(SITE_LOCK.arrivedTitleLine2)}`;
+      }
+      if (subEl) subEl.textContent = SITE_LOCK.arrivedSubtitle;
+      if (footEl) footEl.textContent = SITE_LOCK.unlockedFooterNote || SITE_LOCK.footerNote;
+      if (countdownWrap) countdownWrap.style.display = "none";
+      if (unlockedWrap) unlockedWrap.style.display = "block";
+      if (enterBtn) {
+        try {
+          enterBtn.focus();
+        } catch {
+          // ignore focus error
+        }
+      }
+      if (tickTimerId) clearInterval(tickTimerId);
     }
 
     function syncServerClock() {
@@ -2006,7 +2111,6 @@
           if (!dateHeader) return;
           const serverMs = Date.parse(dateHeader);
           if (Number.isNaN(serverMs)) return;
-          // Account for half round-trip latency + ~500ms HTTP Date 1s truncation
           const rttHalf = (Date.now() - reqStart) / 2;
           serverOffsetMs = serverMs + 500 + rttHalf - Date.now();
           lastRenderedSecond = -1;
@@ -2022,19 +2126,12 @@
       const remainingMs = targetMs - getTrueNowMs();
 
       if (remainingMs <= 0) {
-        daysEl.textContent = "00";
-        hoursEl.textContent = "00";
-        minsEl.textContent = "00";
-        secsEl.textContent = "00";
-        if (!arrivedStateApplied) {
-          arrivedStateApplied = true;
-          if (titleEl) {
-            titleEl.innerHTML = `${escapeHtml(SITE_LOCK.arrivedTitleLine1)}<br/>${escapeHtml(SITE_LOCK.arrivedTitleLine2)}`;
-          }
-          if (subEl) {
-            subEl.textContent = SITE_LOCK.arrivedSubtitle;
-          }
-        }
+        if (daysEl) daysEl.textContent = "00";
+        if (hoursEl) hoursEl.textContent = "00";
+        if (minsEl) minsEl.textContent = "00";
+        if (secsEl) secsEl.textContent = "00";
+        // Respect server-synced clock before unlocking if autoUnlock enabled
+        if (autoUnlock) triggerMidnightUnlock();
         return;
       }
 
@@ -2047,17 +2144,16 @@
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
 
-      daysEl.textContent = pad2(days);
-      hoursEl.textContent = pad2(hours);
-      minsEl.textContent = pad2(mins);
-      secsEl.textContent = pad2(secs);
+      if (daysEl) daysEl.textContent = pad2(days);
+      if (hoursEl) hoursEl.textContent = pad2(hours);
+      if (minsEl) minsEl.textContent = pad2(mins);
+      if (secsEl) secsEl.textContent = pad2(secs);
     }
 
     // Immediate first paint, drift-free 250ms loop, and server clock sync
     updateCountdown();
     syncServerClock();
     tickTimerId = setInterval(updateCountdown, 250);
-    // Periodically re-sync world time every 5 minutes and on tab focus
     syncTimerId = setInterval(syncServerClock, 300000);
     document.addEventListener("visibilitychange", onVisibilityChange);
   }

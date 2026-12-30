@@ -43,7 +43,7 @@ const STORE_CONFIG = {
 
   // Top announcement bar text
   announcement:
-    "DROP-001 IS LIVE NOW — 9 PIECES • FREE SHIPPING ₹999+ • COD AVAILABLE • NO RETURNS OR EXCHANGES",
+    "01.01.2027 • DAY ONE — DROP-001 IS LIVE • FREE SHIPPING ₹999+ • COD AVAILABLE • NO RETURNS / EXCHANGES",
 
   // Pre-filled WhatsApp message for general / sizing / drop inquiries
   vipWhatsAppMessage:
@@ -51,35 +51,44 @@ const STORE_CONFIG = {
 };
 
 /* --------------------------------------------------------------------------
-   SITE LOCK OVERLAY (Unclosable Drop 001 Rebuild Countdown)
+   SITE LOCK OVERLAY (2027 Midnight Auto-Unlock Reveal — IST World Time)
    --------------------------------------------------------------------------
-   - Everything behind this popup (all 9 DROP-001 products, pages, cart, size
-     charts) stays 100% untouched, hidden behind an opaque dark backdrop.
-   - To unlock later, set `enabled: false` (or `dismissible: true`) and push.
-   - Target timestamp uses explicit +05:30 offset (exact India Standard Time)
-     and automatically syncs to authoritative HTTP server Date header.
+   - Before 01 Jan 2027, 12:00:00 AM IST: unclosable opaque dark vault with
+     subtle drifting ash particles & live server-synced IST countdown.
+   - At exact 00:00:00 IST: automatically transforms into the Midnight Unlock
+     Reveal ("2027. DROP-001 IS LIVE.") with radial white/red sparks and an
+     "ENTER STORE →" button so customers can buy immediately.
+   - To disable the overlay entirely later, set `enabled: false` and push.
    -------------------------------------------------------------------------- */
 const SITE_LOCK = {
   enabled: true,
   dismissible: false,
+  autoUnlockAtTarget: true,
   targetIso: "2027-01-01T00:00:00+05:30",
-  badge: "Rebuilding Drop 001",
-  titleLine1: "Something Bigger",
-  titleLine2: "Is Coming.",
+  badge: "2027 Launch Lock • Day One Soon",
+  titleLine1: "New Year.",
+  titleLine2: "No Noise.",
   subtitle:
-    "We are recreating DROP 001 from the ground up to bring you something louder and sharper. Everything behind the curtain stays locked until midnight.",
-  arriveHighlight: "New Collection Arrives",
+    "DROP-001 locks down until the exact stroke of 2027. At midnight IST, this screen unlocks automatically into our first-ever launch.",
+  arriveHighlight: "Auto-Unlocks",
   arriveMeta: "01 Jan 2027 • 12:00 AM IST",
-  arrivedTitleLine1: "New Collection",
-  arrivedTitleLine2: "Arrives.",
+  unlockedBadge: "01.01.2027 // Unlocked Live",
+  arrivedTitleLine1: "2027.",
+  arrivedTitleLine2: "Is Live.",
+  arrivedHighlight: "DROP-001",
   arrivedSubtitle:
-    "The countdown to 01 January 2027 IST is complete. Final launch checks are underway — follow WhatsApp and Instagram for the unlock.",
+    "It’s midnight in India — our founding batch of 9 heavyweight pieces is officially open. Cash on Delivery live across India. No returns or exchanges.",
+  enterStoreLabel: "Enter Store →",
   whatsappLabel: "WhatsApp Updates",
+  whatsappDeskLabel: "WhatsApp Desk",
   whatsappMessage:
-    "Hi Cloutless! Please notify me on WhatsApp as soon as DROP-001 unlocks on 1 January 2027.",
+    "Hi Cloutless! Please notify me on WhatsApp about the 01.01.2027 DROP-001 launch.",
   instagramLabel: "Follow @wearcloutless.in",
+  instagramShortLabel: "@wearcloutless.in",
   dismissLabel: "Close & Browse Website →",
-  footerNote: "wearcloutless.in • No noise. Just Drop-001.",
+  footerNote: "wearcloutless.in • Founding Drop-001 • 2027 Edition",
+  unlockedFooterNote: "Day One • Founding Launch • wearcloutless.in",
+  watermark: "01.01.2027",
 };
 
 /* --------------------------------------------------------------------------
@@ -152,6 +161,34 @@ const SIZE_CHARTS = {
       ["M", "44", "27.0", "22.0", "24.0"],
       ["L", "46", "28.0", "23.0", "24.5"],
       ["XL", "48", "29.0", "24.0", "25.0"],
+    ],
+  },
+  "classic-uc21": {
+    title: "Classic Crew T-Shirt Size Chart (UC21)",
+    image: "images/sizecharts/size-classic-uc21.jpg",
+    imageAlt: "Classic Crew T-Shirt UC21 size chart in inches (XS to 7XL)",
+    headers: ["Size", "Chest", "Length"],
+    note: "All measurements are in inches. Regular fit (NOT oversized). Same price across XS, S, M, L, and XL. Return & exchange NOT available — check carefully before ordering.",
+    rows: [
+      ["XS", "36", "25"],
+      ["S", "38", "26"],
+      ["M", "40", "27"],
+      ["L", "42", "28"],
+      ["XL", "44", "29"],
+    ],
+  },
+  "fullsleeve-mf31": {
+    title: "Men's Full Sleeve T-Shirt Size Chart (MF31)",
+    image: "images/sizecharts/size-fullsleeve-mf31.jpg",
+    imageAlt: "Men's Full Sleeve T-Shirt MF31 size chart in inches (S to 3XL)",
+    headers: ["Size", "Chest", "Length"],
+    note: "All measurements are in inches. Regular fit. Same price across S, M, L, XL, and XXL. Return & exchange NOT available — check carefully before ordering.",
+    rows: [
+      ["S", "38", "26"],
+      ["M", "40", "27"],
+      ["L", "42", "28"],
+      ["XL", "44", "29"],
+      ["XXL (2XL)", "46", "30"],
     ],
   },
 };
@@ -493,7 +530,7 @@ const PRODUCTS = [
     outOfStockSizes: [],
     inStock: true,
     sizePriceNote: "Same price for all sizes (XS–XL) • Regular Fit",
-    sizeChartKey: null,
+    sizeChartKey: "classic-uc21",
     featured: false,
     tags: ["DROP-001", "CLASSIC TEE", "UC21"],
     colors: [
@@ -530,7 +567,7 @@ const PRODUCTS = [
     shortDescription:
       "Clean 180 GSM bio-washed cotton regular-fit tee (UC21) with minimal 4\" Cloutless collar/chest wordmark. Return & exchange NOT available.",
     description:
-      "Our sharpest everyday essential on the Qikink UC21 Unisex Classic Crew T-Shirt blank — 180 GSM 100% Super Combed Cotton, bio-washed and pre-shrunk with double-stitched seams and a Lycra ribbed crew neck. Finished with a clean 4\" × 0.84\" micro Cloutless wordmark (DTF Print). Note: This is a Regular Fit tee (not oversized). WhatsApp us on 9313025584 if you want exact UC21 measurements before buying — return and exchange are NOT available.",
+      "Our sharpest everyday essential on the Qikink UC21 Unisex Classic Crew T-Shirt blank — 180 GSM 100% Super Combed Cotton, bio-washed and pre-shrunk with double-stitched seams and a Lycra ribbed crew neck. Finished with a clean 4\" × 0.84\" micro Cloutless wordmark (DTF Print). Note: This is a Regular Fit tee (not oversized) — check the UC21 size chart before ordering. Return and exchange are NOT available.",
     details: [
       "Blank: Qikink UC21 — Unisex Classic Crew T-Shirt",
       "Fabric: 180 GSM, 100% Super Combed Cotton (Melange: 90% Cotton / 10% Melange)",
@@ -561,7 +598,7 @@ const PRODUCTS = [
     outOfStockSizes: [],
     inStock: true,
     sizePriceNote: "Same price for all sizes (S–XXL) • 5 Colors",
-    sizeChartKey: null,
+    sizeChartKey: "fullsleeve-mf31",
     featured: false,
     tags: ["DROP-001", "FULL SLEEVE", "MF31"],
     colors: [
@@ -619,7 +656,7 @@ const PRODUCTS = [
     shortDescription:
       "180 GSM bio-washed cotton full sleeve tee (MF31) with minimal 2.25\" Ø chest mark across 5 staple colourways. Return & exchange NOT available.",
     description:
-      "Built on the Qikink MF31 Men's Full Sleeve T-Shirt blank — 180 GSM 100% Super Combed Cotton (Melange Heather Grey: 90% Cotton / 10% Melange), bio-washed and pre-shrunk with double-stitched seams, ribbed crew neck, and neck tape. Topped with a minimal 2.25\" × 2.25\" centered Ø chest emblem (DTF Print). Regular fit — message us on WhatsApp (9313025584) for exact MF31 measurements before buying. Important: Return and exchange are NOT available.",
+      "Built on the Qikink MF31 Men's Full Sleeve T-Shirt blank — 180 GSM 100% Super Combed Cotton (Melange Heather Grey: 90% Cotton / 10% Melange), bio-washed and pre-shrunk with double-stitched seams, ribbed crew neck, and neck tape. Topped with a minimal 2.25\" × 2.25\" centered Ø chest emblem (DTF Print). Regular fit — check the MF31 size chart before buying. Important: Return and exchange are NOT available.",
     details: [
       "Blank: Qikink MF31 — Men's Full Sleeve T-Shirt",
       "Fabric: 180 GSM, 100% Super Combed Cotton (Heather Grey: 90% Cotton / 10% Melange)",
@@ -807,7 +844,7 @@ const DROP_CATEGORIES = [
 const FAQS = [
   {
     q: "Are there any returns or exchanges?",
-    a: "No — we do NOT offer returns or exchanges. All DROP-001 orders are final sale. Please carefully check the size chart (or WhatsApp us on 9313025584 for UC21 / MF31 measurements) before placing your order.",
+    a: "No — we do NOT offer returns or exchanges. All DROP-001 orders are final sale. Please carefully check the exact size chart on every product page before placing your order.",
   },
   {
     q: "How do I place an order right now?",
